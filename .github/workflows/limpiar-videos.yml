@@ -1,0 +1,69 @@
+name: Limpiar vídeos antiguos de Cloudinary
+
+on:
+  schedule:
+    # Se ejecuta automáticamente todos los domingos a las 03:00 UTC
+    - cron: '0 3 * * 0'
+  workflow_dispatch: # Permite ejecutarlo manualmente desde la pestaña Actions
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Borrar vídeos con más de 15 días
+        env:
+          CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+        run: |
+          node -e '
+            const https = require("https");
+
+            const cloudName = process.env.CLOUD_NAME;
+            const apiKey = process.env.API_KEY;
+            const apiSecret = process.env.API_SECRET;
+            const auth = Buffer.from(`${apiKey}:${apiSecret}`).toString("base64");
+
+            const daysOld = 15;
+            const cutoff = Date.now() - daysOld * 24 * 60 * 60 * 1000;
+
+            function request(method, path, body) {
+              return new Promise((resolve, reject) => {
+                const req = https.request({
+                  hostname: "api.cloudinary.com",
+                  path: `/v1_1/${cloudName}${path}`,
+                  method,
+                  headers: {
+                    "Authorization": `Basic ${auth}`,
+                    "Content-Type": "application/json"
+                  }
+                }, res => {
+                  let data = "";
+                  res.on("data", chunk => data += chunk);
+                  res.on("end", () => {
+                    try { resolve(JSON.parse(data)); }
+                    catch { resolve(data); }
+                  });
+                });
+                req.on("error", reject);
+                if (body) req.write(JSON.stringify(body));
+                req.end();
+              });
+            }
+
+            (async () => {
+              const res = await request("GET", "/resources/video/upload?prefix=reto_25_flexiones&max_results=100");
+              const videos = res.resources || [];
+              const toDelete = videos
+                .filter(v => new Date(v.created_at).getTime() < cutoff)
+                .map(v => v.public_id);
+
+              console.log(`Encontrados: ${videos.length} vídeos. A borrar (> ${daysOld} días): ${toDelete.length}`);
+
+              if (toDelete.length > 0) {
+                const query = toDelete.map(id => `public_ids[]=${encodeURIComponent(id)}`).join("&");
+                const delRes = await request("DELETE", `/resources/video/upload?${query}`);
+                console.log("Resultado del borrado:", JSON.stringify(delRes));
+              }
+            })();
+          '
