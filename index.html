@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Reto 25 Flexiones</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: '#22c55e',
+            surface: '#111827',
+            card: '#1f2937'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background: #0b0f19; color: #f3f4f6; -webkit-tap-highlight-color: transparent; }
+    .safe-pb { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+    .nav-pb { padding-bottom: env(safe-area-inset-bottom); }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+
+  <!-- PANTALLA DE LOGIN / REGISTRO -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-surface border border-gray-800 rounded-2xl p-6 shadow-2xl">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-brand/20 text-brand flex items-center justify-center text-3xl">💪</div>
+        <h1 class="text-2xl font-bold text-white">Reto 25 Flexiones</h1>
+        <p class="text-sm text-gray-400 mt-1">Trimestres T1–T4 · Penalización 5€, 4€, 3€, 2€...</p>
+      </div>
+
+      <div class="flex bg-gray-900 rounded-xl p-1 mb-5">
+        <button id="tabLogin" onclick="setAuthMode('login')" class="flex-1 py-2 text-sm font-medium rounded-lg bg-gray-800 text-white">Iniciar sesión</button>
+        <button id="tabRegister" onclick="setAuthMode('register')" class="flex-1 py-2 text-sm font-medium rounded-lg text-gray-400">Crear cuenta</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuth(event)" class="space-y-4">
+        <div id="nameGroup" class="hidden">
+          <label class="block text-xs text-gray-400 mb-1">Tu nombre en el grupo</label>
+          <input id="authName" type="text" placeholder="Ej: Álvaro" class="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white focus:border-brand focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Correo electrónico</label>
+          <input id="authEmail" type="email" required placeholder="tu@correo.com" class="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white focus:border-brand focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Contraseña</label>
+          <input id="authPass" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white focus:border-brand focus:outline-none" />
+        </div>
+        <p id="authError" class="text-xs text-red-400 hidden"></p>
+        <button id="authSubmit" type="submit" class="w-full py-3 rounded-xl bg-brand hover:bg-green-400 text-gray-950 font-bold transition">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP PRINCIPAL -->
+  <div id="appScreen" class="hidden min-h-screen safe-pb">
+    <!-- HEADER -->
+    <header class="sticky top-0 z-30 bg-[#0b0f19]/90 backdrop-blur border-b border-gray-800 px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold text-white leading-tight">Reto 25 Flexiones</h1>
+        <p id="quarterBadge" class="text-xs text-brand font-medium"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="userBadge" class="text-xs text-gray-300 bg-gray-800 px-2.5 py-1 rounded-full"></span>
+        <button onclick="logout()" class="text-xs text-gray-400 hover:text-red-400 px-2 py-1">Salir</button>
+      </div>
+    </header>
+
+    <main class="max-w-lg mx-auto p-4 space-y-4">
+
+      <!-- VISTA: RANKING / DASHBOARD -->
+      <section id="view-ranking" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-surface border border-gray-800 rounded-2xl p-4">
+            <p class="text-xs text-gray-400">Bote total grupo</p>
+            <p id="statTotalPot" class="text-2xl font-extrabold text-amber-400 mt-1">0 €</p>
+          </div>
+          <div class="bg-surface border border-gray-800 rounded-2xl p-4">
+            <p class="text-xs text-gray-400">Flexiones totales</p>
+            <p id="statTotalReps" class="text-2xl font-extrabold text-brand mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="bg-surface border border-gray-800 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-gray-400">Tu deuda este trimestre</p>
+            <p id="myQuarterDebt" class="text-xl font-bold text-white">0 €</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-gray-400">Siguiente fallo cuesta</p>
+            <p id="myNextPenalty" class="text-xl font-bold text-red-400">5 €</p>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="text-sm font-semibold text-gray-300 mb-2">Clasificación del grupo</h2>
+          <div id="rankingList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- VISTA: SUBIR VÍDEO -->
+      <section id="view-upload" class="hidden space-y-4">
+        <div class="bg-surface border border-gray-800 rounded-2xl p-4 space-y-4">
+          <h2 class="text-lg font-bold text-white">Registrar 25 flexiones</h2>
+
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Fecha del entrenamiento</label>
+            <input id="uploadDate" type="date" class="w-full px-3 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-white" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Vídeo de verificación (MP4 / MOV)</label>
+            <label class="block w-full border-2 border-dashed border-gray-700 hover:border-brand rounded-2xl p-6 text-center cursor-pointer transition">
+              <div class="text-3xl mb-2">🎥</div>
+              <p id="fileLabel" class="text-sm text-gray-300 font-medium">Toca para elegir vídeo de la galería</p>
+              <p class="text-xs text-gray-500 mt-1">Se sube directo a Cloudinary (máx. 100 MB)</p>
+              <input id="videoInput" type="file" accept="video/*" class="hidden" onchange="previewLocalVideo(event)" />
+            </label>
+          </div>
+
+          <div id="localPreviewBox" class="hidden">
+            <video id="localVideoPreview" controls playsinline class="w-full rounded-xl bg-black max-h-64"></video>
+          </div>
+
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Nota opcional</label>
+            <input id="uploadNote" type="text" placeholder="Ej: Hechas en casa del tirón" class="w-full px-3 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-white" />
+          </div>
+
+          <div id="uploadProgressBox" class="hidden space-y-1.5">
+            <div class="flex justify-between text-xs text-gray-300">
+              <span>Subiendo vídeo...</span>
+              <span id="uploadPct">0%</span>
+            </div>
+            <div class="w-full bg-gray-800 rounded-full h-2.5 overflow-hidden">
+              <div id="uploadBar" class="bg-brand h-2.5 rounded-full transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <p id="uploadError" class="text-xs text-red-400 hidden"></p>
+          <p id="uploadSuccess" class="text-xs text-brand hidden"></p>
+
+          <button id="btnUpload" onclick="submitVideoEntry()" class="w-full py-3.5 rounded-xl bg-brand hover:bg-green-400 text-gray-950 font-bold transition">Enviar vídeo para revisión</button>
+        </div>
+
+        <div class="bg-surface border border-gray-800 rounded-2xl p-4">
+          <h3 class="text-sm font-semibold text-gray-300 mb-2">¿No pudiste hacerlas hoy?</h3>
+          <p class="text-xs text-gray-400 mb-3">Puedes marcar manualmente un fallo para que se sume al bote del trimestre (5€, 4€, 3€, 2€...).</p>
+          <button onclick="markManualFail()" class="w-full py-2.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 text-sm font-semibold">Marcar día como fallado</button>
+        </div>
+      </section>
+
+      <!-- VISTA: VERIFICAR VÍDEOS -->
+      <section id="view-verify" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-white">Vídeos por aprobar</h2>
+          <span id="pendingCount" class="text-xs bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full font-semibold">0 pendientes</span>
+        </div>
+        <div id="verifyList" class="space-y-4"></div>
+      </section>
+
+      <!-- VISTA: REGLAS Y BOTE -->
+      <section id="view-rules" class="hidden space-y-4">
+        <div class="bg-surface border border-gray-800 rounded-2xl p-4 space-y-3">
+          <h2 class="text-lg font-bold text-white">Reglas del reto</h2>
+          <ul class="text-sm text-gray-300 space-y-2 list-disc list-inside">
+            <li>Objetivo diario: <strong class="text-white">25 flexiones</strong> con técnica válida.</li>
+            <li>Para que el día cuente, debes subir vídeo y <strong class="text-white">otro miembro del grupo</strong> debe aprobarlo.</li>
+            <li>Penalizaciones por cada día fallado en el trimestre:
+              <div class="flex gap-2 mt-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 text-xs font-bold">1º fallo: 5 €</span>
+                <span class="px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-300 text-xs font-bold">2º fallo: 4 €</span>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold">3º fallo: 3 €</span>
+                <span class="px-2.5 py-1 rounded-lg bg-yellow-500/20 text-yellow-300 text-xs font-bold">4º+: 2 €</span>
+              </div>
+            </li>
+            <li>Cada <strong class="text-white">3 meses</strong> (T1, T2, T3, T4) se reinicia el contador y el siguiente fallo vuelve a empezar en 5 €.</li>
+            <li>El bote total se acumula todo el año para gastarlo en grupo.</li>
+          </ul>
+        </div>
+
+        <div class="bg-surface border border-gray-800 rounded-2xl p-4">
+          <h3 class="text-sm font-semibold text-gray-300 mb-3">Desglose de bote por persona</h3>
+          <div id="potBreakdown" class="space-y-2"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- NAVEGACIÓN INFERIOR -->
+    <nav class="fixed bottom-0 inset-x-0 bg-surface/95 backdrop-blur border-t border-gray-800 nav-pb z-30">
+      <div class="max-w-lg mx-auto grid grid-cols-4">
+        <button onclick="switchTab('ranking')" data-tab="ranking" class="nav-btn py-3 flex flex-col items-center gap-1 text-brand">
+          <span class="text-xl">🏆</span><span class="text-[11px] font-medium">Ranking</span>
+        </button>
+        <button onclick="switchTab('upload')" data-tab="upload" class="nav-btn py-3 flex flex-col items-center gap-1 text-gray-400">
+          <span class="text-xl">➕</span><span class="text-[11px] font-medium">Subir</span>
+        </button>
+        <button onclick="switchTab('verify')" data-tab="verify" class="nav-btn py-3 flex flex-col items-center gap-1 text-gray-400 relative">
+          <span class="text-xl">✅</span><span class="text-[11px] font-medium">Verificar</span>
+          <span id="navBadge" class="hidden absolute top-2 right-5 w-4 h-4 rounded-full bg-amber-400 text-gray-950 text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button onclick="switchTab('rules')" data-tab="rules" class="nav-btn py-3 flex flex-col items-center gap-1 text-gray-400">
+          <span class="text-xl">💰</span><span class="text-[11px] font-medium">Bote</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, setDoc, addDoc, updateDoc,
+      onSnapshot, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // TUS DATOS DE CLOUDINARY
+    const CLOUDINARY_CONFIG = {
+      cloudName: "qmmc2bxe",
+      uploadPreset: "reto_flexiones"
+    };
+
+    // TUS DATOS DE FIREBASE
+    const firebaseConfig = {
+      apiKey: "AIzaSyBmszqeUZwLGP9wUgV0E0pKoIOimxtyqCs",
+      authDomain: "reto-25-flexiones.firebaseapp.com",
+      projectId: "reto-25-flexiones",
+      storageBucket: "reto-25-flexiones.firebasestorage.app",
+      messagingSenderId: "334441154417",
+      appId: "1:334441154417:web:f9ea615af84e64ecbfd8d0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let authMode = 'login';
+    let currentUser = null;
+    let usersMap = {};
+    let entriesList = [];
+    let unsubUsers = null;
+    let unsubEntries = null;
+
+    const todayStr = () => new Date().toISOString().split('T')[0];
+    const getQuarterKey = (dateStr) => {
+      const d = new Date(dateStr + 'T12:00:00');
+      const q = Math.floor(d.getMonth() / 3) + 1;
+      return `${d.getFullYear()}-T${q}`;
+    };
+    const penaltyForFailNumber = (n) => {
+      if (n <= 1) return 5;
+      if (n === 2) return 4;
+      if (n === 3) return 3;
+      return 2;
+    };
+    const totalPenaltyForFails = (count) => {
+      let sum = 0;
+      for (let i = 1; i <= count; i++) sum += penaltyForFailNumber(i);
+      return sum;
+    };
+
+    document.getElementById('uploadDate').value = todayStr();
+    document.getElementById('quarterBadge').textContent = `Trimestre actual: ${getQuarterKey(todayStr())}`;
+
+    window.setAuthMode = (mode) => {
+      authMode = mode;
+      document.getElementById('nameGroup').classList.toggle('hidden', mode === 'login');
+      document.getElementById('authSubmit').textContent = mode === 'login' ? 'Entrar' : 'Crear cuenta';
+      document.getElementById('tabLogin').className = mode === 'login'
+        ? 'flex-1 py-2 text-sm font-medium rounded-lg bg-gray-800 text-white'
+        : 'flex-1 py-2 text-sm font-medium rounded-lg text-gray-400';
+      document.getElementById('tabRegister').className = mode === 'register'
+        ? 'flex-1 py-2 text-sm font-medium rounded-lg bg-gray-800 text-white'
+        : 'flex-1 py-2 text-sm font-medium rounded-lg text-gray-400';
+      document.getElementById('authError').classList.add('hidden');
+    };
+
+    window.handleAuth = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const pass = document.getElementById('authPass').value;
+      const name = document.getElementById('authName').value.trim();
+      const errEl = document.getElementById('authError');
+      errEl.classList.add('hidden');
+
+      try {
+        if (authMode === 'register') {
+          if (!name) {
+            errEl.textContent = 'Escribe tu nombre para el grupo.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await setDoc(doc(db, 'users', cred.user.uid), {
+            name,
+            email,
+            createdAt: serverTimestamp()
+          });
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+      } catch (err) {
+        errEl.textContent = err.code === 'auth/invalid-credential'
+          ? 'Correo o contraseña incorrectos.'
+          : err.code === 'auth/email-already-in-use'
+          ? 'Ese correo ya está registrado.'
+          : 'Error: ' + err.message;
+        errEl.classList.remove('hidden');
+      }
+    };
+
+    window.logout = () => signOut(auth);
+
+    window.switchTab = (tab) => {
+      ['ranking', 'upload', 'verify', 'rules'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-brand', active);
+        btn.classList.toggle('text-gray-400', !active);
+      });
+    };
+
+    window.previewLocalVideo = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('fileLabel').textContent = file.name;
+      const url = URL.createObjectURL(file);
+      const vid = document.getElementById('localVideoPreview');
+      vid.src = url;
+      document.getElementById('localPreviewBox').classList.remove('hidden');
+    };
+
+    function uploadToCloudinary(file, onProgress) {
+      return new Promise((resolve, reject) => {
+        const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/video/upload`;
+        const xhr = new XMLHttpRequest();
+        const form = new FormData();
+        form.append('file', file);
+        form.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
+        form.append('folder', 'reto_25_flexiones');
+
+        xhr.open('POST', url, true);
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
+        };
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve(JSON.parse(xhr.responseText).secure_url);
+          } else {
+            reject(new Error('Cloudinary rechazó la subida: ' + xhr.responseText));
+          }
+        };
+        xhr.onerror = () => reject(new Error('Error de red al subir el vídeo.'));
+        xhr.send(form);
+      });
+    }
+
+    window.submitVideoEntry = async () => {
+      const file = document.getElementById('videoInput').files[0];
+      const date = document.getElementById('uploadDate').value;
+      const note = document.getElementById('uploadNote').value.trim();
+      const errEl = document.getElementById('uploadError');
+      const okEl = document.getElementById('uploadSuccess');
+      errEl.classList.add('hidden');
+      okEl.classList.add('hidden');
+
+      if (!file) {
+        errEl.textContent = 'Selecciona un vídeo de tu galería primero.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!date) {
+        errEl.textContent = 'Elige la fecha.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('btnUpload');
+      btn.disabled = true;
+      document.getElementById('uploadProgressBox').classList.remove('hidden');
+
+      try {
+        const videoUrl = await uploadToCloudinary(file, (pct) => {
+          document.getElementById('uploadPct').textContent = pct + '%';
+          document.getElementById('uploadBar').style.width = pct + '%';
+        });
+
+        await addDoc(collection(db, 'entries'), {
+          uid: currentUser.uid,
+          userName: usersMap[currentUser.uid]?.name || currentUser.email,
+          date,
+          quarter: getQuarterKey(date),
+          reps: 25,
+          videoUrl,
+          note,
+          status: 'pending',
+          approvedBy: null,
+          approvedByName: null,
+          createdAt: serverTimestamp()
+        });
+
+        document.getElementById('videoInput').value = '';
+        document.getElementById('uploadNote').value = '';
+        document.getElementById('fileLabel').textContent = 'Toca para elegir vídeo de la galería';
+        document.getElementById('localPreviewBox').classList.add('hidden');
+        okEl.textContent = '¡Vídeo subido! Ahora un compañero debe aprobarlo en la pestaña Verificar.';
+        okEl.classList.remove('hidden');
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        setTimeout(() => {
+          document.getElementById('uploadProgressBox').classList.add('hidden');
+          document.getElementById('uploadBar').style.width = '0%';
+          document.getElementById('uploadPct').textContent = '0%';
+        }, 1000);
+      }
+    };
+
+    window.markManualFail = async () => {
+      const date = document.getElementById('uploadDate').value;
+      if (!date) return;
+      if (!confirm(`¿Seguro que quieres marcar el ${date} como día fallado?`)) return;
+      await addDoc(collection(db, 'entries'), {
+        uid: currentUser.uid,
+        userName: usersMap[currentUser.uid]?.name || currentUser.email,
+        date,
+        quarter: getQuarterKey(date),
+        reps: 0,
+        videoUrl: '',
+        note: 'Fallo registrado manualmente',
+        status: 'failed',
+        createdAt: serverTimestamp()
+      });
+      switchTab('ranking');
+    };
+
+    window.reviewEntry = async (id, decision) => {
+      const ref = doc(db, 'entries', id);
+      await updateDoc(ref, {
+        status: decision,
+        approvedBy: currentUser.uid,
+        approvedByName: usersMap[currentUser.uid]?.name || currentUser.email
+      });
+    };
+
+    function renderAll() {
+      const currentQ = getQuarterKey(todayStr());
+      const stats = {};
+
+      Object.entries(usersMap).forEach(([uid, u]) => {
+        stats[uid] = { uid, name: u.name, done: 0, reps: 0, failsByQ: {}, totalDebt: 0, quarterDebt: 0 };
+      });
+
+      entriesList.forEach(e => {
+        if (!stats[e.uid]) {
+          stats[e.uid] = { uid: e.uid, name: e.userName || 'Miembro', done: 0, reps: 0, failsByQ: {}, totalDebt: 0, quarterDebt: 0 };
+        }
+        if (e.status === 'approved') {
+          stats[e.uid].done += 1;
+          stats[e.uid].reps += (e.reps || 25);
+        } else if (e.status === 'failed' || e.status === 'rejected') {
+          const q = e.quarter || getQuarterKey(e.date);
+          stats[e.uid].failsByQ[q] = (stats[e.uid].failsByQ[q] || 0) + 1;
+        }
+      });
+
+      let groupPot = 0;
+      let groupReps = 0;
+
+      const sorted = Object.values(stats).map(s => {
+        let debt = 0;
+        Object.entries(s.failsByQ).forEach(([q, count]) => {
+          const qDebt = totalPenaltyForFails(count);
+          debt += qDebt;
+          if (q === currentQ) s.quarterDebt = qDebt;
+        });
+        s.totalDebt = debt;
+        s.quarterFails = s.failsByQ[currentQ] || 0;
+        groupPot += debt;
+        groupReps += s.reps;
+        return s;
+      }).sort((a, b) => b.reps - a.reps || a.totalDebt - b.totalDebt);
+
+      document.getElementById('statTotalPot').textContent = `${groupPot} €`;
+      document.getElementById('statTotalReps').textContent = `${groupReps}`;
+
+      if (currentUser && stats[currentUser.uid]) {
+        const me = stats[currentUser.uid];
+        document.getElementById('myQuarterDebt').textContent = `${me.quarterDebt} €`;
+        document.getElementById('myNextPenalty').textContent = `${penaltyForFailNumber(me.quarterFails + 1)} €`;
+      }
+
+      document.getElementById('rankingList').innerHTML = sorted.map((s, idx) => `
+        <div class="bg-surface border border-gray-800 rounded-2xl p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-gray-800 text-xs font-bold flex items-center justify-center ${idx === 0 ? 'text-amber-400' : 'text-gray-300'}">${idx + 1}</span>
+            <div>
+              <p class="font-semibold text-white text-sm">${s.name}</p>
+              <p class="text-xs text-gray-400">${s.done} cumplidos · ${s.quarterFails} fallos (${currentQ})</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-sm font-bold text-brand">${s.reps} flex.</p>
+            <p class="text-xs font-semibold text-amber-400">${s.totalDebt} € bote</p>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('potBreakdown').innerHTML = sorted.map(s => `
+        <div class="flex items-center justify-between py-2 border-b border-gray-800 last:border-0 text-sm">
+          <span class="text-gray-300">${s.name}</span>
+          <span class="font-bold text-amber-400">${s.totalDebt} €</span>
+        </div>
+      `).join('');
+
+      const pending = entriesList.filter(e => e.status === 'pending');
+      document.getElementById('pendingCount').textContent = `${pending.length} pendientes`;
+      const badge = document.getElementById('navBadge');
+      if (pending.length > 0) {
+        badge.textContent = pending.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const verifyList = document.getElementById('verifyList');
+      if (pending.length === 0) {
+        verifyList.innerHTML = `<div class="bg-surface border border-gray-800 rounded-2xl p-6 text-center text-sm text-gray-400">No hay vídeos pendientes de revisión 🎉</div>`;
+      } else {
+        verifyList.innerHTML = pending.map(e => {
+          const isMine = currentUser && e.uid === currentUser.uid;
+          return `
+            <div class="bg-surface border border-gray-800 rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="font-bold text-white text-sm">${e.userName}</p>
+                  <p class="text-xs text-gray-400">${e.date} · ${e.quarter}</p>
+                </div>
+                <span class="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">Pendiente</span>
+              </div>
+              ${e.videoUrl ? `<video src="${e.videoUrl}" controls playsinline class="w-full rounded-xl bg-black max-h-72"></video>` : ''}
+              ${e.note ? `<p class="text-xs text-gray-300 italic">"${e.note}"</p>` : ''}
+              ${isMine
+                ? `<p class="text-xs text-gray-400 text-center py-1">Esperando a que otro miembro apruebe tu vídeo</p>`
+                : `<div class="grid grid-cols-2 gap-2">
+                    <button onclick="reviewEntry('${e.id}', 'approved')" class="py-2.5 rounded-xl bg-brand text-gray-950 font-bold text-sm">Aprobar ✓</button>
+                    <button onclick="reviewEntry('${e.id}', 'rejected')" class="py-2.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-bold text-sm">Rechazar ✕</button>
+                  </div>`
+              }
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+      if (unsubEntries) { unsubEntries(); unsubEntries = null; }
+
+      if (user) {
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+
+        unsubUsers = onSnapshot(collection(db, 'users'), (snap) => {
+          usersMap = {};
+          snap.forEach(d => usersMap[d.id] = d.data());
+          document.getElementById('userBadge').textContent = usersMap[user.uid]?.name || user.email.split('@')[0];
+          renderAll();
+        });
+
+        const q = query(collection(db, 'entries'), orderBy('date', 'desc'));
+        unsubEntries = onSnapshot(q, (snap) => {
+          entriesList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAll();
+        });
+      } else {
+        document.getElementById('authScreen').classList.remove('hidden');
+        document.getElementById('appScreen').classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
