@@ -157,7 +157,7 @@
             <label class="block w-full border-2 border-dashed border-gray-700 hover:border-brand rounded-2xl p-6 text-center cursor-pointer transition">
               <div class="text-3xl mb-2">🎥</div>
               <p id="fileLabel" class="text-sm text-gray-300 font-medium">Toca para elegir vídeo de la galería</p>
-              <p class="text-xs text-gray-500 mt-1">Se sube directo al día actual (hora canaria)</p>
+              <p class="text-xs text-gray-500 mt-1">Se sube directo al día actual · Máx. ~100 MB</p>
               <input id="videoInput" type="file" accept="video/*" class="hidden" onchange="previewLocalVideo(event)" />
             </label>
           </div>
@@ -234,7 +234,7 @@
           <ul class="text-sm text-gray-300 space-y-2 list-disc list-inside">
             <li>Fecha de inicio: <strong class="text-white">1 de enero de 2027</strong>.</li>
             <li>Objetivo diario: <strong class="text-white">25 flexiones</strong> con técnica válida.</li>
-            <li>Solo se permite <strong class="text-white">1 vídeo al día</strong> (si lo borras mientras está pendiente, puedes volver a subirlo).</li>
+            <li>Solo se permite <strong class="text-white">1 vídeo al día</strong> (puedes borrar el tuyo para volver a subir otro).</li>
             <li>Cada día va de <strong class="text-white">00:00 a 23:59 hora canaria</strong> (se adapta automáticamente a los cambios de hora).</li>
             <li>Si al terminar el día no has subido vídeo (o te lo han rechazado), se te suma <strong class="text-white">automáticamente como fallo</strong> al cambiar de día.</li>
             <li>Penalizaciones por cada día fallado en el trimestre:
@@ -609,7 +609,11 @@
           if (xhr.status >= 200 && xhr.status < 300) {
             resolve(JSON.parse(xhr.responseText).secure_url);
           } else {
-            reject(new Error('Cloudinary rechazó la subida: ' + xhr.responseText));
+            let msg = 'Cloudinary rechazó la subida: ' + xhr.responseText;
+            if (xhr.responseText.toLowerCase().includes('file size too large')) {
+              msg = 'El vídeo supera el límite de 100 MB de Cloudinary. Recórtalo o baja la calidad antes de subirlo.';
+            }
+            reject(new Error(msg));
           }
         };
         xhr.onerror = () => reject(new Error('Error de red al subir el vídeo.'));
@@ -636,6 +640,13 @@
 
       if (!file) {
         errEl.textContent = 'Selecciona un vídeo de tu galería primero.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const sizeMB = file.size / (1024 * 1024);
+      if (sizeMB > 100) {
+        errEl.textContent = `Este vídeo pesa ${sizeMB.toFixed(1)} MB y el límite gratuito de Cloudinary es 100 MB. Recórtalo o baja la resolución (720p).`;
         errEl.classList.remove('hidden');
         return;
       }
@@ -827,9 +838,9 @@
           failCard.classList.add('hidden');
           if (myTodayApproved) {
             document.getElementById('alreadyUploadedTitle').textContent = '¡Vídeo de hoy aprobado!';
-            document.getElementById('alreadyUploadedDesc').textContent = `Ya has cumplido las 25 flexiones de hoy (${currentDate}). ¡Nos vemos mañana!`;
-            document.getElementById('alreadyUploadedBtn').textContent = 'Ver Ranking';
-            document.getElementById('alreadyUploadedBtn').onclick = () => switchTab('ranking');
+            document.getElementById('alreadyUploadedDesc').textContent = `Ya has cumplido las 25 flexiones de hoy (${currentDate}). Si necesitas borrarlo, puedes hacerlo en la pestaña Verificar.`;
+            document.getElementById('alreadyUploadedBtn').textContent = 'Ir a Verificar';
+            document.getElementById('alreadyUploadedBtn').onclick = () => switchTab('verify');
           } else {
             document.getElementById('alreadyUploadedTitle').textContent = 'Ya has subido el vídeo de hoy';
             document.getElementById('alreadyUploadedDesc').textContent = 'Está esperando revisión. Si te equivocaste de vídeo, elimínalo en la pestaña Verificar para poder subir otro.';
@@ -1029,13 +1040,20 @@
           let actionHtml = '';
           if (e.status === 'approved') {
             actionHtml = `
-              <div class="py-2.5 px-3 rounded-xl bg-brand/15 border border-brand/30 text-brand text-xs font-semibold text-center">
-                ✅ Ya verificado${e.approvedByName ? ` por ${e.approvedByName}` : ''}
+              <div class="space-y-2">
+                <div class="py-2.5 px-3 rounded-xl bg-brand/15 border border-brand/30 text-brand text-xs font-semibold text-center">
+                  ✅ Ya verificado${e.approvedByName ? ` por ${e.approvedByName}` : ''}
+                </div>
+                ${isMine ? `<button onclick="deleteEntry('${e.id}')" class="w-full py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-semibold text-xs">Eliminar vídeo 🗑️</button>` : ''}
               </div>`;
           } else if (e.status === 'rejected') {
             actionHtml = `
-              <div class="py-2.5 px-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-semibold text-center">
-                ❌ Rechazado${e.approvedByName ? ` por ${e.approvedByName}` : ''}
+              <div class="space-y-2">
+                <div class="py-2.5 px-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-semibold text-center">
+                  ❌ Rechazado${e.approvedByName ? ` por ${e.approvedByName}` : ''}
+                </div>
+                ${!isMine ? `<button onclick="reviewEntry('${e.id}', 'approved')" class="w-full py-2.5 rounded-xl bg-brand text-gray-950 font-bold text-xs">Cambiar a Verificado ✓</button>` : ''}
+                ${isMine ? `<button onclick="deleteEntry('${e.id}')" class="w-full py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-semibold text-xs">Eliminar vídeo 🗑️</button>` : ''}
               </div>`;
           } else if (isMine) {
             actionHtml = `
