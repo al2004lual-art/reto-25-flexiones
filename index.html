@@ -362,7 +362,7 @@
     // FECHA DE INICIO OFICIAL DEL RETO
     const CHALLENGE_START_DATE = '2027-01-01';
 
-    // CANAL DE NTFY (cámbialo si quieres un nombre único y suscríbete en la app ntfy)
+    // CANAL DE NTFY (debe coincidir exactamente con la app ntfy)
     const NTFY_TOPIC = 'los-milillos-365-reto-9921';
 
     // PON AQUÍ TU CORREO DE ADMINISTRADOR (en minúsculas)
@@ -400,11 +400,12 @@
     let unsubMessages = null;
     let lastRenderedDateStr = null;
 
-        const sendNtfy = async (title, message, tags = 'muscle') => {
+    const sendNtfy = async (title, message, tags = 'muscle') => {
       if (!NTFY_TOPIC) return;
       try {
         await fetch('https://ntfy.sh', {
           method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             topic: NTFY_TOPIC,
             title: title,
@@ -651,7 +652,7 @@
         const ntfyBody = replyData
           ? `${userName} (${replyData.label}): ${text}`
           : `${userName}: ${text}`;
-        sendNtfy('Los Milillos · Chat', ntfyBody, 'speech_balloon');
+        await sendNtfy('Los Milillos - Chat', ntfyBody, 'speech_balloon');
       } catch (err) {
         alert('Error al enviar el mensaje: ' + err.message);
       }
@@ -809,7 +810,7 @@
           createdAt: serverTimestamp()
         });
 
-        sendNtfy('Los Milillos 365', `${uploaderName} ha subido su vídeo de hoy. ¡Entrad a verificarlo!`, 'muscle');
+        await sendNtfy('Los Milillos 365', `${uploaderName} ha subido su vídeo de hoy. ¡Entrad a verificarlo!`, 'muscle');
 
         document.getElementById('videoInput').value = '';
         document.getElementById('uploadNote').value = '';
@@ -897,7 +898,7 @@
 
       if (target) {
         const word = decision === 'approved' ? 'aprobado' : 'rechazado';
-        sendNtfy('Los Milillos 365', `${reviewerName} ha ${word} el vídeo de ${target.userName}.`, decision === 'approved' ? 'white_check_mark' : 'x');
+        await sendNtfy('Los Milillos 365', `${reviewerName} ha ${word} el vídeo de ${target.userName}.`, decision === 'approved' ? 'white_check_mark' : 'x');
       }
     };
 
