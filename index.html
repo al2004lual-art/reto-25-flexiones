@@ -224,7 +224,7 @@
       createUserWithEmailAndPassword, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, doc, setDoc, addDoc, updateDoc,
+      getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
       onSnapshot, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -461,6 +461,15 @@
       });
     };
 
+    window.deleteEntry = async (id) => {
+      if (!confirm('¿Seguro que quieres eliminar este vídeo?')) return;
+      try {
+        await deleteDoc(doc(db, 'entries', id));
+      } catch (err) {
+        alert('Error al eliminar: ' + err.message);
+      }
+    };
+
     function renderAll() {
       const currentQ = getQuarterKey(todayStr());
       const stats = {};
@@ -559,7 +568,10 @@
               ${e.videoUrl ? `<video src="${e.videoUrl}" controls playsinline class="w-full rounded-xl bg-black max-h-72"></video>` : ''}
               ${e.note ? `<p class="text-xs text-gray-300 italic">"${e.note}"</p>` : ''}
               ${isMine
-                ? `<p class="text-xs text-gray-400 text-center py-1">Esperando a que otro miembro apruebe tu vídeo</p>`
+                ? `<div class="space-y-2">
+                    <p class="text-xs text-gray-400 text-center">Esperando a que otro miembro apruebe tu vídeo</p>
+                    <button onclick="deleteEntry('${e.id}')" class="w-full py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-semibold text-xs">Eliminar vídeo 🗑️</button>
+                  </div>`
                 : `<div class="grid grid-cols-2 gap-2">
                     <button onclick="reviewEntry('${e.id}', 'approved')" class="py-2.5 rounded-xl bg-brand text-gray-950 font-bold text-sm">Aprobar ✓</button>
                     <button onclick="reviewEntry('${e.id}', 'rejected')" class="py-2.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-bold text-sm">Rechazar ✕</button>
