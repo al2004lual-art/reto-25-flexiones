@@ -133,7 +133,18 @@
 
       <!-- VISTA: SUBIR VÍDEO -->
       <section id="view-upload" class="hidden space-y-4">
-        <div class="bg-surface border border-gray-800 rounded-2xl p-4 space-y-4">
+        <!-- AVISO SI YA SUBIÓ EL VÍDEO DE HOY -->
+        <div id="alreadyUploadedCard" class="hidden bg-surface border border-brand/40 rounded-2xl p-6 text-center space-y-3">
+          <div class="text-4xl">✅</div>
+          <h2 id="alreadyUploadedTitle" class="text-lg font-bold text-white">Ya has subido el vídeo de hoy</h2>
+          <p id="alreadyUploadedDesc" class="text-xs text-gray-400"></p>
+          <button id="alreadyUploadedBtn" onclick="switchTab('verify')" class="w-full py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-sm font-semibold transition">
+            Ir a Verificar
+          </button>
+        </div>
+
+        <!-- FORMULARIO DE SUBIDA (SOLO SI NO HA SUBIDO HOY) -->
+        <div id="uploadFormCard" class="bg-surface border border-gray-800 rounded-2xl p-4 space-y-4">
           <div>
             <h2 class="text-lg font-bold text-white">Subir vídeo de hoy</h2>
             <p id="uploadTodayBadge" class="text-xs text-brand font-medium mt-0.5 capitalize"></p>
@@ -173,7 +184,7 @@
           <button id="btnUpload" onclick="submitVideoEntry()" class="w-full py-3.5 rounded-xl bg-brand hover:bg-green-400 text-gray-950 font-bold transition">Subir vídeo</button>
         </div>
 
-        <div class="bg-surface border border-gray-800 rounded-2xl p-4">
+        <div id="manualFailCard" class="bg-surface border border-gray-800 rounded-2xl p-4">
           <h3 class="text-sm font-semibold text-gray-300 mb-2">¿No pudiste hacerlas hoy?</h3>
           <p class="text-xs text-gray-400 mb-3">Si no subes vídeo antes de las 00:00 (hora canaria), el sistema te sumará el fallo automáticamente al cambiar de día. También puedes marcarlo antes manualmente:</p>
           <button onclick="markManualFail()" class="w-full py-2.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 text-sm font-semibold">Marcar hoy como fallado</button>
@@ -191,11 +202,36 @@
 
       <!-- VISTA: REGLAS Y BOTE -->
       <section id="view-rules" class="hidden space-y-4">
+        <!-- PANEL DE ADMINISTRADOR (VISIBLE SOLO PARA ADMIN_EMAILS) -->
+        <div id="adminPanel" class="hidden bg-surface border border-amber-500/40 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-amber-400">🛠️ Panel de Administrador</h2>
+            <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-semibold uppercase">Solo admin</span>
+          </div>
+          <p class="text-xs text-gray-400">Marca manualmente un día como completado o fallado para cualquier miembro del grupo (por ejemplo, si grabó el vídeo pero no le dio tiempo a subirlo).</p>
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Participante</label>
+              <select id="adminUserSelect" class="w-full px-3 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-white text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Fecha</label>
+              <input id="adminDateInput" type="date" class="w-full px-3 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-white text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="adminSetDay('approved')" class="py-2.5 rounded-xl bg-brand text-gray-950 font-bold text-xs">Completar día ✓</button>
+              <button onclick="adminSetDay('failed')" class="py-2.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-bold text-xs">Marcar fallo ✕</button>
+            </div>
+            <p id="adminFeedback" class="text-xs text-brand hidden text-center pt-1"></p>
+          </div>
+        </div>
+
         <div class="bg-surface border border-gray-800 rounded-2xl p-4 space-y-3">
           <h2 class="text-lg font-bold text-white">Reglas del reto</h2>
           <ul class="text-sm text-gray-300 space-y-2 list-disc list-inside">
             <li>Fecha de inicio: <strong class="text-white">1 de enero de 2027</strong>.</li>
             <li>Objetivo diario: <strong class="text-white">25 flexiones</strong> con técnica válida.</li>
+            <li>Solo se permite <strong class="text-white">1 vídeo al día</strong> (si lo borras mientras está pendiente, puedes volver a subirlo).</li>
             <li>Cada día va de <strong class="text-white">00:00 a 23:59 hora canaria</strong> (se adapta automáticamente a los cambios de hora).</li>
             <li>Si al terminar el día no has subido vídeo (o te lo han rechazado), se te suma <strong class="text-white">automáticamente como fallo</strong> al cambiar de día.</li>
             <li>Penalizaciones por cada día fallado en el trimestre:
@@ -295,6 +331,9 @@
     // FECHA DE INICIO OFICIAL DEL RETO
     const CHALLENGE_START_DATE = '2027-01-01';
 
+    // PON AQUÍ TU CORREO DE ADMINISTRADOR (en minúsculas)
+    const ADMIN_EMAILS = ['al2004lual@gmail.com'];
+
     // TUS DATOS DE CLOUDINARY
     const CLOUDINARY_CONFIG = {
       cloudName: "qmmc2bxe",
@@ -323,6 +362,13 @@
     let unsubUsers = null;
     let unsubEntries = null;
     let lastRenderedDateStr = null;
+
+    const isAdmin = () => {
+      if (!currentUser || !currentUser.email) return false;
+      // Si ADMIN_EMAILS está vacío, permite probar al primer usuario; cuando pongas tu correo, solo tú lo verás
+      if (ADMIN_EMAILS.length === 0) return true;
+      return ADMIN_EMAILS.map(e => e.toLowerCase()).includes(currentUser.email.toLowerCase());
+    };
 
     // UTILIDADES EN HORA CANARIA (Atlantic/Canary)
     const CANARY_TZ = 'Atlantic/Canary';
@@ -376,6 +422,14 @@
         cur.setUTCDate(cur.getUTCDate() + 1);
       }
       return dates;
+    };
+
+    const getDownloadUrl = (videoUrl) => {
+      if (!videoUrl) return '';
+      if (videoUrl.includes('/upload/')) {
+        return videoUrl.replace('/upload/', '/upload/fl_attachment/');
+      }
+      return videoUrl;
     };
 
     const avatarHtml = (name, photoUrl, sizeClass = 'w-9 h-9 text-sm') => {
@@ -434,6 +488,7 @@
       return sum;
     };
 
+    document.getElementById('adminDateInput').value = todayStr();
     updateCanaryClock();
     setInterval(updateCanaryClock, 1000);
 
@@ -508,7 +563,6 @@
       document.getElementById('localPreviewBox').classList.remove('hidden');
     };
 
-    // Subir foto de perfil a Cloudinary y guardar URL en Firestore
     window.uploadAvatar = async (e) => {
       const file = e.target.files[0];
       if (!file || !currentUser) return;
@@ -562,8 +616,16 @@
     }
 
     window.submitVideoEntry = async () => {
+      const date = todayStr();
+      const alreadyHasToday = entriesList.some(
+        e => e.uid === currentUser.uid && e.date === date && (e.status === 'pending' || e.status === 'approved')
+      );
+      if (alreadyHasToday) {
+        alert('Ya has subido el vídeo de hoy. Si te equivocaste, elimínalo primero en Verificar.');
+        return;
+      }
+
       const file = document.getElementById('videoInput').files[0];
-      const date = todayStr(); // Siempre el día actual en hora canaria
       const note = document.getElementById('uploadNote').value.trim();
       const errEl = document.getElementById('uploadError');
       const okEl = document.getElementById('uploadSuccess');
@@ -604,7 +666,7 @@
         document.getElementById('uploadNote').value = '';
         document.getElementById('fileLabel').textContent = 'Toca para elegir vídeo de la galería';
         document.getElementById('localPreviewBox').classList.add('hidden');
-        okEl.textContent = `¡Vídeo subido para hoy (${date})! Ahora un compañero debe aprobarlo en Verificar.`;
+        okEl.textContent = `¡Vídeo subido para hoy (${date})!`;
         okEl.classList.remove('hidden');
       } catch (err) {
         errEl.textContent = err.message;
@@ -634,6 +696,39 @@
         createdAt: serverTimestamp()
       });
       switchTab('ranking');
+    };
+
+    window.adminSetDay = async (status) => {
+      if (!isAdmin()) return;
+      const uid = document.getElementById('adminUserSelect').value;
+      const date = document.getElementById('adminDateInput').value;
+      const feedback = document.getElementById('adminFeedback');
+      if (!uid || !date) return;
+
+      const userName = usersMap[uid]?.name || 'Miembro';
+      const label = status === 'approved' ? 'COMPLETADO' : 'FALLADO';
+      if (!confirm(`¿Marcar el ${date} como ${label} para ${userName}?`)) return;
+
+      try {
+        await addDoc(collection(db, 'entries'), {
+          uid,
+          userName,
+          date,
+          quarter: getQuarterKey(date),
+          reps: status === 'approved' ? 25 : 0,
+          videoUrl: '',
+          note: status === 'approved' ? 'Validado manualmente por admin' : 'Fallo marcado por admin',
+          status,
+          approvedBy: currentUser.uid,
+          approvedByName: usersMap[currentUser.uid]?.name || 'Admin',
+          createdAt: serverTimestamp()
+        });
+        feedback.textContent = `Hecho: ${date} marcado como ${label.toLowerCase()} para ${userName}.`;
+        feedback.classList.remove('hidden');
+        setTimeout(() => feedback.classList.add('hidden'), 3500);
+      } catch (err) {
+        alert('Error al guardar: ' + err.message);
+      }
     };
 
     window.reviewEntry = async (id, decision) => {
@@ -710,6 +805,51 @@
       lastRenderedDateStr = currentDate;
       const currentQ = getQuarterKey(currentDate);
       const closedDates = getClosedChallengeDates(currentDate);
+
+      // Control del límite de 1 vídeo al día en la pestaña Subir
+      if (currentUser) {
+        const myTodayApproved = entriesList.find(e => e.uid === currentUser.uid && e.date === currentDate && e.status === 'approved');
+        const myTodayPending = entriesList.find(e => e.uid === currentUser.uid && e.date === currentDate && e.status === 'pending');
+
+        const alreadyCard = document.getElementById('alreadyUploadedCard');
+        const formCard = document.getElementById('uploadFormCard');
+        const failCard = document.getElementById('manualFailCard');
+
+        if (myTodayApproved || myTodayPending) {
+          alreadyCard.classList.remove('hidden');
+          formCard.classList.add('hidden');
+          failCard.classList.add('hidden');
+          if (myTodayApproved) {
+            document.getElementById('alreadyUploadedTitle').textContent = '¡Vídeo de hoy aprobado!';
+            document.getElementById('alreadyUploadedDesc').textContent = `Ya has cumplido las 25 flexiones de hoy (${currentDate}). ¡Nos vemos mañana!`;
+            document.getElementById('alreadyUploadedBtn').textContent = 'Ver Ranking';
+            document.getElementById('alreadyUploadedBtn').onclick = () => switchTab('ranking');
+          } else {
+            document.getElementById('alreadyUploadedTitle').textContent = 'Ya has subido el vídeo de hoy';
+            document.getElementById('alreadyUploadedDesc').textContent = 'Está esperando revisión. Si te equivocaste de vídeo, elimínalo en la pestaña Verificar para poder subir otro.';
+            document.getElementById('alreadyUploadedBtn').textContent = 'Ir a Verificar';
+            document.getElementById('alreadyUploadedBtn').onclick = () => switchTab('verify');
+          }
+        } else {
+          alreadyCard.classList.add('hidden');
+          formCard.classList.remove('hidden');
+          failCard.classList.remove('hidden');
+        }
+      }
+
+      // Panel de Administrador
+      const adminPanel = document.getElementById('adminPanel');
+      if (isAdmin()) {
+        adminPanel.classList.remove('hidden');
+        const select = document.getElementById('adminUserSelect');
+        const prevVal = select.value;
+        select.innerHTML = Object.entries(usersMap)
+          .map(([uid, u]) => `<option value="${uid}">${u.name || u.email}</option>`)
+          .join('');
+        if (prevVal && usersMap[prevVal]) select.value = prevVal;
+      } else {
+        adminPanel.classList.add('hidden');
+      }
 
       const stats = {};
       Object.entries(usersMap).forEach(([uid, u]) => {
@@ -867,6 +1007,7 @@
         verifyList.innerHTML = pending.map(e => {
           const isMine = currentUser && e.uid === currentUser.uid;
           const uPhoto = usersMap[e.uid]?.photoUrl || '';
+          const dlUrl = getDownloadUrl(e.videoUrl);
           return `
             <div class="bg-surface border border-gray-800 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between">
@@ -881,6 +1022,11 @@
               </div>
               ${e.videoUrl ? `<video src="${e.videoUrl}" controls playsinline class="w-full rounded-xl bg-black max-h-72"></video>` : ''}
               ${e.note ? `<p class="text-xs text-gray-300 italic">"${e.note}"</p>` : ''}
+              ${e.videoUrl ? `
+                <a href="${dlUrl}" download target="_blank" rel="noopener" class="block w-full py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold text-xs text-center transition">
+                  Descargar vídeo ⬇️
+                </a>
+              ` : ''}
               ${isMine
                 ? `<div class="space-y-2">
                     <p class="text-xs text-gray-400 text-center">Esperando a que otro miembro apruebe tu vídeo</p>
