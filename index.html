@@ -64,15 +64,21 @@
 
   <!-- APP PRINCIPAL -->
   <div id="appScreen" class="hidden min-h-screen safe-pb">
+    <!-- INPUT OCULTO PARA FOTO DE PERFIL -->
+    <input id="avatarInput" type="file" accept="image/*" class="hidden" onchange="uploadAvatar(event)" />
+
     <!-- HEADER -->
-    <header class="sticky top-0 z-30 bg-[#0b0f19]/90 backdrop-blur border-b border-gray-800 px-4 py-3 flex items-center justify-between">
-      <div>
-        <h1 class="text-lg font-bold text-white leading-tight">Las flexiones de los mililos</h1>
+    <header class="sticky top-0 z-30 bg-[#0b0f19]/90 backdrop-blur border-b border-gray-800 px-4 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h1 class="text-base font-bold text-white leading-tight truncate">Las flexiones de los mililos</h1>
         <p id="quarterBadge" class="text-xs text-brand font-medium"></p>
       </div>
-      <div class="flex items-center gap-2">
-        <span id="userBadge" class="text-xs text-gray-300 bg-gray-800 px-2.5 py-1 rounded-full"></span>
-        <button onclick="logout()" class="text-xs text-gray-400 hover:text-red-400 px-2 py-1">Salir</button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="document.getElementById('avatarInput').click()" title="Cambiar foto de perfil" class="flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 pl-1 pr-2.5 py-1 rounded-full transition">
+          <span id="headerAvatar" class="w-6 h-6 rounded-full overflow-hidden bg-brand/20 text-brand text-xs font-bold flex items-center justify-center shrink-0"></span>
+          <span id="userBadge" class="text-xs text-gray-200 max-w-[72px] truncate"></span>
+        </button>
+        <button onclick="logout()" class="text-xs text-gray-400 hover:text-red-400 px-1.5 py-1">Salir</button>
       </div>
     </header>
 
@@ -117,7 +123,10 @@
         </div>
 
         <div>
-          <h2 class="text-sm font-semibold text-gray-300 mb-2">Clasificación del grupo</h2>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-semibold text-gray-300">Clasificación del grupo</h2>
+            <span class="text-[11px] text-gray-500">Toca un nombre para ver detalles</span>
+          </div>
           <div id="rankingList" class="space-y-3"></div>
         </div>
       </section>
@@ -125,19 +134,16 @@
       <!-- VISTA: SUBIR VÍDEO -->
       <section id="view-upload" class="hidden space-y-4">
         <div class="bg-surface border border-gray-800 rounded-2xl p-4 space-y-4">
-          <h2 class="text-lg font-bold text-white">Registrar 25 flexiones</h2>
-
           <div>
-            <label class="block text-xs text-gray-400 mb-1">Fecha del entrenamiento</label>
-            <input id="uploadDate" type="date" class="w-full px-3 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-white" />
+            <h2 class="text-lg font-bold text-white">Subir vídeo de hoy</h2>
+            <p id="uploadTodayBadge" class="text-xs text-brand font-medium mt-0.5 capitalize"></p>
           </div>
 
           <div>
-            <label class="block text-xs text-gray-400 mb-1">Vídeo de verificación (MP4 / MOV)</label>
             <label class="block w-full border-2 border-dashed border-gray-700 hover:border-brand rounded-2xl p-6 text-center cursor-pointer transition">
               <div class="text-3xl mb-2">🎥</div>
               <p id="fileLabel" class="text-sm text-gray-300 font-medium">Toca para elegir vídeo de la galería</p>
-              <p class="text-xs text-gray-500 mt-1">Se sube directo a Cloudinary (máx. 100 MB)</p>
+              <p class="text-xs text-gray-500 mt-1">Se sube directo al día actual (hora canaria)</p>
               <input id="videoInput" type="file" accept="video/*" class="hidden" onchange="previewLocalVideo(event)" />
             </label>
           </div>
@@ -164,13 +170,13 @@
           <p id="uploadError" class="text-xs text-red-400 hidden"></p>
           <p id="uploadSuccess" class="text-xs text-brand hidden"></p>
 
-          <button id="btnUpload" onclick="submitVideoEntry()" class="w-full py-3.5 rounded-xl bg-brand hover:bg-green-400 text-gray-950 font-bold transition">Enviar vídeo para revisión</button>
+          <button id="btnUpload" onclick="submitVideoEntry()" class="w-full py-3.5 rounded-xl bg-brand hover:bg-green-400 text-gray-950 font-bold transition">Subir vídeo</button>
         </div>
 
         <div class="bg-surface border border-gray-800 rounded-2xl p-4">
           <h3 class="text-sm font-semibold text-gray-300 mb-2">¿No pudiste hacerlas hoy?</h3>
           <p class="text-xs text-gray-400 mb-3">Si no subes vídeo antes de las 00:00 (hora canaria), el sistema te sumará el fallo automáticamente al cambiar de día. También puedes marcarlo antes manualmente:</p>
-          <button onclick="markManualFail()" class="w-full py-2.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 text-sm font-semibold">Marcar día como fallado</button>
+          <button onclick="markManualFail()" class="w-full py-2.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 text-sm font-semibold">Marcar hoy como fallado</button>
         </div>
       </section>
 
@@ -232,6 +238,49 @@
     </nav>
   </div>
 
+  <!-- MODAL PERFIL / ESTADÍSTICAS DEL PARTICIPANTE -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeProfileModal(event)">
+    <div class="w-full max-w-md bg-surface border border-gray-800 rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] overflow-y-auto space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div id="modalAvatar" class="w-12 h-12 rounded-full overflow-hidden bg-brand/20 text-brand text-lg font-bold flex items-center justify-center shrink-0"></div>
+          <div>
+            <h3 id="modalName" class="text-lg font-bold text-white leading-tight"></h3>
+            <p id="modalReps" class="text-xs text-brand font-semibold"></p>
+          </div>
+        </div>
+        <button onclick="closeProfileModal()" class="w-8 h-8 rounded-full bg-gray-800 text-gray-300 flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <button id="modalChangePhotoBtn" onclick="document.getElementById('avatarInput').click()" class="hidden w-full py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-xs text-gray-200 font-semibold transition">
+        Cambiar mi foto de perfil 📷
+      </button>
+
+      <div>
+        <p class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold mb-2">Totales acumulados</p>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-gray-900 rounded-xl py-2.5 px-1">
+            <p class="text-[10px] text-gray-400 uppercase">Cumplidos</p>
+            <p id="modalTotalDone" class="text-base font-extrabold text-brand mt-0.5">0</p>
+          </div>
+          <div class="bg-gray-900 rounded-xl py-2.5 px-1">
+            <p class="text-[10px] text-gray-400 uppercase">Fallos</p>
+            <p id="modalTotalFails" class="text-base font-extrabold text-red-400 mt-0.5">0</p>
+          </div>
+          <div class="bg-gray-900 rounded-xl py-2.5 px-1">
+            <p class="text-[10px] text-gray-400 uppercase">Bote total</p>
+            <p id="modalTotalDebt" class="text-base font-extrabold text-amber-400 mt-0.5">0 €</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold mb-2">Desglose por trimestre</p>
+        <div id="modalQuartersList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -270,11 +319,12 @@
     let currentUser = null;
     let usersMap = {};
     let entriesList = [];
+    let latestStatsMap = {};
     let unsubUsers = null;
     let unsubEntries = null;
     let lastRenderedDateStr = null;
 
-    // UTILIDADES EN HORA CANARIA (Atlantic/Canary) - se adapta a cambios de hora
+    // UTILIDADES EN HORA CANARIA (Atlantic/Canary)
     const CANARY_TZ = 'Atlantic/Canary';
 
     const getCanaryParts = (dateObj = new Date()) => {
@@ -303,6 +353,14 @@
 
     const todayStr = () => getCanaryParts().dateStr;
 
+    const getCanaryDateLabel = (dateObj = new Date()) =>
+      new Intl.DateTimeFormat('es-ES', {
+        timeZone: CANARY_TZ,
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long'
+      }).format(dateObj);
+
     const getQuarterKey = (dateStr) => {
       const d = new Date(dateStr + 'T12:00:00Z');
       const q = Math.floor(d.getUTCMonth() / 3) + 1;
@@ -320,18 +378,24 @@
       return dates;
     };
 
+    const avatarHtml = (name, photoUrl, sizeClass = 'w-9 h-9 text-sm') => {
+      const initial = (name || '?').trim().charAt(0).toUpperCase();
+      if (photoUrl) {
+        return `<img src="${photoUrl}" alt="${name}" class="${sizeClass} rounded-full object-cover border border-gray-700 shrink-0" />`;
+      }
+      return `<div class="${sizeClass} rounded-full bg-brand/20 text-brand font-bold flex items-center justify-center border border-brand/30 shrink-0">${initial}</div>`;
+    };
+
     const updateCanaryClock = () => {
       const now = new Date();
       const parts = getCanaryParts(now);
-
-      const dateLabel = new Intl.DateTimeFormat('es-ES', {
-        timeZone: CANARY_TZ,
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long'
-      }).format(now);
+      const dateLabel = getCanaryDateLabel(now);
 
       document.getElementById('canaryDateLabel').textContent = dateLabel;
+      const uploadBadge = document.getElementById('uploadTodayBadge');
+      if (uploadBadge) {
+        uploadBadge.textContent = `Se registrará para: ${dateLabel} (${parts.dateStr})`;
+      }
 
       const secondsPassed = parts.hour * 3600 + parts.minute * 60 + parts.second;
       const secondsLeft = Math.max(0, 86400 - secondsPassed - 1);
@@ -354,7 +418,6 @@
       document.getElementById('quarterBadge').textContent = `Trimestre actual: ${getQuarterKey(parts.dateStr)}`;
 
       if (lastRenderedDateStr && lastRenderedDateStr !== parts.dateStr) {
-        document.getElementById('uploadDate').value = parts.dateStr;
         renderAll();
       }
     };
@@ -371,7 +434,6 @@
       return sum;
     };
 
-    document.getElementById('uploadDate').value = todayStr();
     updateCanaryClock();
     setInterval(updateCanaryClock, 1000);
 
@@ -407,6 +469,7 @@
           await setDoc(doc(db, 'users', cred.user.uid), {
             name,
             email,
+            photoUrl: '',
             createdAt: serverTimestamp()
           });
         } else {
@@ -445,6 +508,34 @@
       document.getElementById('localPreviewBox').classList.remove('hidden');
     };
 
+    // Subir foto de perfil a Cloudinary y guardar URL en Firestore
+    window.uploadAvatar = async (e) => {
+      const file = e.target.files[0];
+      if (!file || !currentUser) return;
+      try {
+        const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/image/upload`;
+        const form = new FormData();
+        form.append('file', file);
+        form.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
+        form.append('folder', 'reto_25_flexiones_avatars');
+
+        const res = await fetch(url, { method: 'POST', body: form });
+        if (!res.ok) throw new Error('Error al subir la foto.');
+        const data = await res.json();
+        await updateDoc(doc(db, 'users', currentUser.uid), {
+          photoUrl: data.secure_url
+        });
+        const modal = document.getElementById('profileModal');
+        if (!modal.classList.contains('hidden')) {
+          document.getElementById('modalAvatar').innerHTML = `<img src="${data.secure_url}" class="w-12 h-12 rounded-full object-cover" />`;
+        }
+      } catch (err) {
+        alert('No se pudo actualizar la foto: ' + err.message);
+      } finally {
+        e.target.value = '';
+      }
+    };
+
     function uploadToCloudinary(file, onProgress) {
       return new Promise((resolve, reject) => {
         const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/video/upload`;
@@ -472,7 +563,7 @@
 
     window.submitVideoEntry = async () => {
       const file = document.getElementById('videoInput').files[0];
-      const date = document.getElementById('uploadDate').value;
+      const date = todayStr(); // Siempre el día actual en hora canaria
       const note = document.getElementById('uploadNote').value.trim();
       const errEl = document.getElementById('uploadError');
       const okEl = document.getElementById('uploadSuccess');
@@ -481,11 +572,6 @@
 
       if (!file) {
         errEl.textContent = 'Selecciona un vídeo de tu galería primero.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      if (!date) {
-        errEl.textContent = 'Elige la fecha.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -518,7 +604,7 @@
         document.getElementById('uploadNote').value = '';
         document.getElementById('fileLabel').textContent = 'Toca para elegir vídeo de la galería';
         document.getElementById('localPreviewBox').classList.add('hidden');
-        okEl.textContent = '¡Vídeo subido! Ahora un compañero debe aprobarlo en la pestaña Verificar.';
+        okEl.textContent = `¡Vídeo subido para hoy (${date})! Ahora un compañero debe aprobarlo en Verificar.`;
         okEl.classList.remove('hidden');
       } catch (err) {
         errEl.textContent = err.message;
@@ -534,9 +620,8 @@
     };
 
     window.markManualFail = async () => {
-      const date = document.getElementById('uploadDate').value;
-      if (!date) return;
-      if (!confirm(`¿Seguro que quieres marcar el ${date} como día fallado?`)) return;
+      const date = todayStr();
+      if (!confirm(`¿Seguro que quieres marcar hoy (${date}) como día fallado?`)) return;
       await addDoc(collection(db, 'entries'), {
         uid: currentUser.uid,
         userName: usersMap[currentUser.uid]?.name || currentUser.email,
@@ -569,6 +654,57 @@
       }
     };
 
+    window.openProfileModal = (uid) => {
+      const s = latestStatsMap[uid];
+      if (!s) return;
+      const isMe = currentUser && currentUser.uid === uid;
+      document.getElementById('modalAvatar').innerHTML = avatarHtml(s.name, s.photoUrl, 'w-12 h-12 text-lg');
+      document.getElementById('modalName').textContent = s.name;
+      document.getElementById('modalReps').textContent = `${s.reps} flexiones totales`;
+      document.getElementById('modalTotalDone').textContent = s.done;
+      document.getElementById('modalTotalFails').textContent = s.totalFails;
+      document.getElementById('modalTotalDebt').textContent = `${s.totalDebt} €`;
+      document.getElementById('modalChangePhotoBtn').classList.toggle('hidden', !isMe);
+
+      const currentQ = getQuarterKey(todayStr());
+      const qKeys = Array.from(new Set([
+        currentQ,
+        ...Object.keys(s.doneByQ),
+        ...Object.keys(s.failsByQ)
+      ])).sort().reverse();
+
+      document.getElementById('modalQuartersList').innerHTML = qKeys.map(q => {
+        const done = s.doneByQ[q] || 0;
+        const fails = s.failsByQ[q] || 0;
+        const debt = totalPenaltyForFails(fails);
+        return `
+          <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+            <p class="text-xs font-bold text-white mb-2">${q}</p>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div>
+                <p class="text-[10px] text-gray-400">Cumplidos</p>
+                <p class="text-sm font-bold text-brand">${done}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-gray-400">Fallos</p>
+                <p class="text-sm font-bold text-red-400">${fails}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-gray-400">Bote</p>
+                <p class="text-sm font-bold text-amber-400">${debt} €</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('profileModal').classList.remove('hidden');
+    };
+
+    window.closeProfileModal = () => {
+      document.getElementById('profileModal').classList.add('hidden');
+    };
+
     function renderAll() {
       const currentDate = todayStr();
       lastRenderedDateStr = currentDate;
@@ -580,10 +716,12 @@
         stats[uid] = {
           uid,
           name: u.name,
+          photoUrl: u.photoUrl || '',
           done: 0,
           reps: 0,
           coveredDates: new Set(),
           failDates: new Set(),
+          doneByQ: {},
           failsByQ: {},
           totalDebt: 0,
           quarterDebt: 0,
@@ -596,10 +734,12 @@
           stats[e.uid] = {
             uid: e.uid,
             name: e.userName || 'Miembro',
+            photoUrl: '',
             done: 0,
             reps: 0,
             coveredDates: new Set(),
             failDates: new Set(),
+            doneByQ: {},
             failsByQ: {},
             totalDebt: 0,
             quarterDebt: 0,
@@ -609,7 +749,11 @@
         if (e.status === 'approved') {
           stats[e.uid].done += 1;
           stats[e.uid].reps += (e.reps || 25);
-          if (e.date) stats[e.uid].coveredDates.add(e.date);
+          if (e.date) {
+            stats[e.uid].coveredDates.add(e.date);
+            const q = e.quarter || getQuarterKey(e.date);
+            stats[e.uid].doneByQ[q] = (stats[e.uid].doneByQ[q] || 0) + 1;
+          }
         } else if (e.status === 'pending') {
           if (e.date) stats[e.uid].coveredDates.add(e.date);
         } else if (e.status === 'failed' || e.status === 'rejected') {
@@ -649,6 +793,8 @@
         return s;
       }).sort((a, b) => b.reps - a.reps || a.totalDebt - b.totalDebt);
 
+      latestStatsMap = stats;
+
       document.getElementById('statTotalPot').textContent = `${groupPot} €`;
       document.getElementById('statTotalReps').textContent = `${groupReps}`;
 
@@ -656,21 +802,25 @@
         const me = stats[currentUser.uid];
         document.getElementById('myQuarterDebt').textContent = `${me.quarterDebt} €`;
         document.getElementById('myNextPenalty').textContent = `${penaltyForFailNumber(me.quarterFails + 1)} €`;
+        document.getElementById('headerAvatar').innerHTML = me.photoUrl
+          ? `<img src="${me.photoUrl}" class="w-6 h-6 rounded-full object-cover" />`
+          : (me.name || '?').trim().charAt(0).toUpperCase();
       }
 
       document.getElementById('rankingList').innerHTML = sorted.map((s, idx) => `
-        <div class="bg-surface border border-gray-800 rounded-2xl p-4 space-y-3">
+        <button onclick="openProfileModal('${s.uid}')" class="w-full text-left bg-surface hover:bg-gray-800/80 border border-gray-800 rounded-2xl p-4 space-y-3 transition">
           <div class="flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <span class="w-8 h-8 rounded-full bg-gray-800 text-sm font-bold flex items-center justify-center ${idx === 0 ? 'text-amber-400' : 'text-gray-300'}">${idx + 1}</span>
-              <div>
-                <p class="font-bold text-white text-base leading-tight">${s.name}</p>
-                <p class="text-xs text-gray-400">Trimestre ${currentQ}</p>
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-6 text-center text-sm font-extrabold ${idx === 0 ? 'text-amber-400' : 'text-gray-400'}">${idx + 1}</span>
+              ${avatarHtml(s.name, s.photoUrl, 'w-10 h-10 text-sm')}
+              <div class="min-w-0">
+                <p class="font-bold text-white text-base leading-tight truncate">${s.name}</p>
+                <p class="text-[11px] text-gray-400">Ver estadísticas por trimestre ›</p>
               </div>
             </div>
-            <div class="text-right">
+            <div class="text-right shrink-0">
               <p class="text-base font-extrabold text-brand">${s.reps} flex.</p>
-              <p class="text-xs font-semibold text-amber-400">${s.totalDebt} € bote</p>
+              <p class="text-xs font-semibold text-amber-400">${s.totalDebt} €</p>
             </div>
           </div>
           <div class="grid grid-cols-3 gap-2 pt-2 border-t border-gray-800 text-center">
@@ -679,20 +829,23 @@
               <p class="text-sm font-bold text-brand mt-0.5">${s.done}</p>
             </div>
             <div class="bg-gray-900/70 rounded-xl py-2 px-1">
-              <p class="text-[10px] text-gray-400 uppercase tracking-wide">Fallos (${currentQ})</p>
-              <p class="text-sm font-bold text-red-400 mt-0.5">${s.quarterFails}</p>
+              <p class="text-[10px] text-gray-400 uppercase tracking-wide">Fallos</p>
+              <p class="text-sm font-bold text-red-400 mt-0.5">${s.totalFails}</p>
             </div>
             <div class="bg-gray-900/70 rounded-xl py-2 px-1">
               <p class="text-[10px] text-gray-400 uppercase tracking-wide">Bote perdido</p>
               <p class="text-sm font-bold text-amber-400 mt-0.5">${s.totalDebt} €</p>
             </div>
           </div>
-        </div>
+        </button>
       `).join('');
 
       document.getElementById('potBreakdown').innerHTML = sorted.map(s => `
         <div class="flex items-center justify-between py-2 border-b border-gray-800 last:border-0 text-sm">
-          <span class="text-gray-300">${s.name}</span>
+          <div class="flex items-center gap-2">
+            ${avatarHtml(s.name, s.photoUrl, 'w-7 h-7 text-xs')}
+            <span class="text-gray-300">${s.name}</span>
+          </div>
           <span class="font-bold text-amber-400">${s.totalDebt} €</span>
         </div>
       `).join('');
@@ -713,12 +866,16 @@
       } else {
         verifyList.innerHTML = pending.map(e => {
           const isMine = currentUser && e.uid === currentUser.uid;
+          const uPhoto = usersMap[e.uid]?.photoUrl || '';
           return `
             <div class="bg-surface border border-gray-800 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between">
-                <div>
-                  <p class="font-bold text-white text-sm">${e.userName}</p>
-                  <p class="text-xs text-gray-400">${e.date} · ${e.quarter}</p>
+                <div class="flex items-center gap-2.5">
+                  ${avatarHtml(e.userName, uPhoto, 'w-9 h-9 text-sm')}
+                  <div>
+                    <p class="font-bold text-white text-sm">${e.userName}</p>
+                    <p class="text-xs text-gray-400">${e.date} · ${e.quarter}</p>
+                  </div>
                 </div>
                 <span class="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">Pendiente</span>
               </div>
