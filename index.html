@@ -416,10 +416,6 @@
         console.warn('No se pudo enviar aviso ntfy:', err);
       }
     };
-      } catch (err) {
-        console.warn('No se pudo enviar aviso ntfy:', err);
-      }
-    };
 
     const isAdmin = () => {
       if (!currentUser || !currentUser.email) return false;
