@@ -710,6 +710,11 @@
       if (!confirm(`¿Marcar el ${date} como ${label} para ${userName}?`)) return;
 
       try {
+        // 1. Elimina cualquier registro anterior de esa persona en esa fecha
+        const existingEntries = entriesList.filter(e => e.uid === uid && e.date === date);
+        await Promise.all(existingEntries.map(e => deleteDoc(doc(db, 'entries', e.id))));
+
+        // 2. Guarda el nuevo estado limpio
         await addDoc(collection(db, 'entries'), {
           uid,
           userName,
@@ -723,6 +728,7 @@
           approvedByName: usersMap[currentUser.uid]?.name || 'Admin',
           createdAt: serverTimestamp()
         });
+
         feedback.textContent = `Hecho: ${date} marcado como ${label.toLowerCase()} para ${userName}.`;
         feedback.classList.remove('hidden');
         setTimeout(() => feedback.classList.add('hidden'), 3500);
