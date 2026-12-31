@@ -136,7 +136,6 @@
 
       <!-- VISTA: SUBIR VÍDEO -->
       <section id="view-upload" class="hidden space-y-4">
-        <!-- AVISO SI YA SUBIÓ EL VÍDEO DE HOY -->
         <div id="alreadyUploadedCard" class="hidden bg-surface border border-brand/40 rounded-2xl p-6 text-center space-y-3">
           <div class="text-4xl">✅</div>
           <h2 id="alreadyUploadedTitle" class="text-lg font-bold text-white">Ya has subido el vídeo de hoy</h2>
@@ -146,7 +145,6 @@
           </button>
         </div>
 
-        <!-- FORMULARIO DE SUBIDA (SOLO SI NO HA SUBIDO HOY) -->
         <div id="uploadFormCard" class="bg-surface border border-gray-800 rounded-2xl p-4 space-y-4">
           <div>
             <h2 class="text-lg font-bold text-white">Subir vídeo de hoy</h2>
@@ -203,9 +201,36 @@
         <div id="verifyList" class="space-y-4"></div>
       </section>
 
+      <!-- VISTA: CHAT DEL GRUPO -->
+      <section id="view-chat" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-white">Chat del grupo</h2>
+          <span class="text-[11px] text-gray-400">Avisos vía ntfy</span>
+        </div>
+
+        <!-- LISTA DE MENSAJES -->
+        <div id="chatMessages" class="bg-surface border border-gray-800 rounded-2xl p-3 space-y-3 max-h-[56vh] overflow-y-auto">
+          <p class="text-xs text-gray-500 text-center py-4">Cargando mensajes...</p>
+        </div>
+
+        <!-- BARRA DE RESPUESTA A VÍDEO (OPCIONAL) -->
+        <div id="replyPreviewBox" class="hidden bg-gray-900 border border-brand/40 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <p id="replyPreviewText" class="text-xs text-brand truncate"></p>
+          <button type="button" onclick="clearChatReply()" class="text-gray-400 hover:text-white text-xs font-bold px-1">✕</button>
+        </div>
+
+        <!-- FORMULARIO DE ENVÍO -->
+        <form onsubmit="sendChatMessage(event)" class="flex gap-2">
+          <input id="chatInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off"
+            class="flex-1 px-4 py-3 rounded-xl bg-surface border border-gray-700 text-sm text-white focus:border-brand focus:outline-none" />
+          <button type="submit" class="px-4 py-3 rounded-xl bg-brand hover:bg-green-400 text-gray-950 font-bold text-sm transition shrink-0">
+            Enviar
+          </button>
+        </form>
+      </section>
+
       <!-- VISTA: REGLAS Y BOTE -->
       <section id="view-rules" class="hidden space-y-4">
-        <!-- PANEL DE ADMINISTRADOR (VISIBLE SOLO PARA ADMIN_EMAILS) -->
         <div id="adminPanel" class="hidden bg-surface border border-amber-500/40 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-bold text-amber-400">🛠️ Panel de Administrador</h2>
@@ -257,21 +282,24 @@
 
     </main>
 
-    <!-- NAVEGACIÓN INFERIOR -->
+    <!-- NAVEGACIÓN INFERIOR (5 PESTAÑAS) -->
     <nav class="fixed bottom-0 inset-x-0 bg-surface/95 backdrop-blur border-t border-gray-800 nav-pb z-30">
-      <div class="max-w-lg mx-auto grid grid-cols-4">
+      <div class="max-w-lg mx-auto grid grid-cols-5">
         <button onclick="switchTab('ranking')" data-tab="ranking" class="nav-btn py-3 flex flex-col items-center gap-1 text-brand">
-          <span class="text-xl">🏆</span><span class="text-[11px] font-medium">Ranking</span>
+          <span class="text-lg">🏆</span><span class="text-[10px] font-medium">Ranking</span>
         </button>
         <button onclick="switchTab('upload')" data-tab="upload" class="nav-btn py-3 flex flex-col items-center gap-1 text-gray-400">
-          <span class="text-xl">➕</span><span class="text-[11px] font-medium">Subir</span>
+          <span class="text-lg">➕</span><span class="text-[10px] font-medium">Subir</span>
         </button>
         <button onclick="switchTab('verify')" data-tab="verify" class="nav-btn py-3 flex flex-col items-center gap-1 text-gray-400 relative">
-          <span class="text-xl">✅</span><span class="text-[11px] font-medium">Verificar</span>
-          <span id="navBadge" class="hidden absolute top-2 right-5 w-4 h-4 rounded-full bg-amber-400 text-gray-950 text-[10px] font-bold flex items-center justify-center">0</span>
+          <span class="text-lg">✅</span><span class="text-[10px] font-medium">Verificar</span>
+          <span id="navBadge" class="hidden absolute top-2 right-3 w-4 h-4 rounded-full bg-amber-400 text-gray-950 text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button onclick="switchTab('chat')" data-tab="chat" class="nav-btn py-3 flex flex-col items-center gap-1 text-gray-400">
+          <span class="text-lg">💬</span><span class="text-[10px] font-medium">Chat</span>
         </button>
         <button onclick="switchTab('rules')" data-tab="rules" class="nav-btn py-3 flex flex-col items-center gap-1 text-gray-400">
-          <span class="text-xl">💰</span><span class="text-[11px] font-medium">Bote</span>
+          <span class="text-lg">💰</span><span class="text-[10px] font-medium">Bote</span>
         </button>
       </div>
     </nav>
@@ -328,11 +356,14 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, query, orderBy, serverTimestamp
+      onSnapshot, query, orderBy, limit, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // FECHA DE INICIO OFICIAL DEL RETO
     const CHALLENGE_START_DATE = '2027-01-01';
+
+    // CANAL DE NTFY (cámbialo si quieres un nombre único y suscríbete en la app ntfy)
+    const NTFY_TOPIC = 'los-milillos-365-reto-9921';
 
     // PON AQUÍ TU CORREO DE ADMINISTRADOR (en minúsculas)
     const ADMIN_EMAILS = ['al2004lual@gmail.com'];
@@ -361,10 +392,29 @@
     let currentUser = null;
     let usersMap = {};
     let entriesList = [];
+    let messagesList = [];
     let latestStatsMap = {};
+    let pendingReply = null;
     let unsubUsers = null;
     let unsubEntries = null;
+    let unsubMessages = null;
     let lastRenderedDateStr = null;
+
+    const sendNtfy = async (title, message, tags = 'muscle') => {
+      if (!NTFY_TOPIC) return;
+      try {
+        await fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
+          method: 'POST',
+          body: message,
+          headers: {
+            'Title': title,
+            'Tags': tags
+          }
+        });
+      } catch (err) {
+        console.warn('No se pudo enviar aviso ntfy:', err);
+      }
+    };
 
     const isAdmin = () => {
       if (!currentUser || !currentUser.email) return false;
@@ -372,7 +422,6 @@
       return ADMIN_EMAILS.map(e => e.toLowerCase()).includes(currentUser.email.toLowerCase());
     };
 
-    // UTILIDADES EN HORA CANARIA (Atlantic/Canary)
     const CANARY_TZ = 'Atlantic/Canary';
 
     const getCanaryParts = (dateObj = new Date()) => {
@@ -441,6 +490,9 @@
       }
       return `<div class="${sizeClass} rounded-full bg-brand/20 text-brand font-bold flex items-center justify-center border border-brand/30 shrink-0">${initial}</div>`;
     };
+
+    const escapeHtml = (str = '') =>
+      str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
     const updateCanaryClock = () => {
       const now = new Date();
@@ -545,7 +597,7 @@
     window.logout = () => signOut(auth);
 
     window.switchTab = (tab) => {
-      ['ranking', 'upload', 'verify', 'rules'].forEach(t => {
+      ['ranking', 'upload', 'verify', 'chat', 'rules'].forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -553,7 +605,86 @@
         btn.classList.toggle('text-brand', active);
         btn.classList.toggle('text-gray-400', !active);
       });
+      if (tab === 'chat') {
+        const box = document.getElementById('chatMessages');
+        setTimeout(() => box.scrollTop = box.scrollHeight, 50);
+      }
     };
+
+    window.replyToVideo = (entryId, userName, date) => {
+      pendingReply = { entryId, label: `Vídeo de ${userName} (${date})` };
+      document.getElementById('replyPreviewText').textContent = `↩ Respondiendo a: ${pendingReply.label}`;
+      document.getElementById('replyPreviewBox').classList.remove('hidden');
+      switchTab('chat');
+      document.getElementById('chatInput').focus();
+    };
+
+    window.clearChatReply = () => {
+      pendingReply = null;
+      document.getElementById('replyPreviewBox').classList.add('hidden');
+    };
+
+    window.sendChatMessage = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const userName = usersMap[currentUser.uid]?.name || currentUser.email.split('@')[0];
+      const replyData = pendingReply ? { ...pendingReply } : null;
+
+      input.value = '';
+      clearChatReply();
+
+      try {
+        await addDoc(collection(db, 'messages'), {
+          uid: currentUser.uid,
+          userName,
+          text,
+          replyTo: replyData ? replyData.label : null,
+          replyEntryId: replyData ? replyData.entryId : null,
+          createdAt: serverTimestamp()
+        });
+
+        const ntfyBody = replyData
+          ? `${userName} (${replyData.label}): ${text}`
+          : `${userName}: ${text}`;
+        sendNtfy('Los Milillos · Chat', ntfyBody, 'speech_balloon');
+      } catch (err) {
+        alert('Error al enviar el mensaje: ' + err.message);
+      }
+    };
+
+    function renderChat() {
+      const box = document.getElementById('chatMessages');
+      if (!box) return;
+      if (messagesList.length === 0) {
+        box.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">Aún no hay mensajes. ¡Rompe el hielo!</p>`;
+        return;
+      }
+      box.innerHTML = messagesList.map(m => {
+        const isMe = currentUser && m.uid === currentUser.uid;
+        const uPhoto = usersMap[m.uid]?.photoUrl || '';
+        const timeLabel = m.createdAt?.toDate
+          ? m.createdAt.toDate().toLocaleTimeString('es-ES', { timeZone: CANARY_TZ, hour: '2-digit', minute: '2-digit' })
+          : '';
+        return `
+          <div class="flex gap-2.5 ${isMe ? 'flex-row-reverse' : ''}">
+            ${avatarHtml(m.userName, uPhoto, 'w-7 h-7 text-xs mt-0.5')}
+            <div class="max-w-[78%] rounded-2xl px-3 py-2 ${isMe ? 'bg-brand/20 border border-brand/30 text-white' : 'bg-gray-800/90 border border-gray-700 text-gray-100'}">
+              <div class="flex items-center gap-2 mb-0.5 ${isMe ? 'justify-end' : ''}">
+                <span class="text-[11px] font-bold ${isMe ? 'text-brand' : 'text-gray-300'}">${escapeHtml(m.userName || 'Miembro')}</span>
+                <span class="text-[10px] text-gray-400">${timeLabel}</span>
+              </div>
+              ${m.replyTo ? `<div class="text-[10px] bg-black/30 border-l-2 border-brand px-2 py-1 rounded mb-1 text-gray-300">↩ ${escapeHtml(m.replyTo)}</div>` : ''}
+              <p class="text-sm break-words leading-snug">${escapeHtml(m.text || '')}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
 
     window.previewLocalVideo = (e) => {
       const file = e.target.files[0];
@@ -661,9 +792,11 @@
           document.getElementById('uploadBar').style.width = pct + '%';
         });
 
+        const uploaderName = usersMap[currentUser.uid]?.name || currentUser.email;
+
         await addDoc(collection(db, 'entries'), {
           uid: currentUser.uid,
-          userName: usersMap[currentUser.uid]?.name || currentUser.email,
+          userName: uploaderName,
           date,
           quarter: getQuarterKey(date),
           reps: 25,
@@ -674,6 +807,8 @@
           approvedByName: null,
           createdAt: serverTimestamp()
         });
+
+        sendNtfy('Los Milillos 365', `${uploaderName} ha subido su vídeo de hoy. ¡Entrad a verificarlo!`, 'muscle');
 
         document.getElementById('videoInput').value = '';
         document.getElementById('uploadNote').value = '';
@@ -750,11 +885,19 @@
 
     window.reviewEntry = async (id, decision) => {
       const ref = doc(db, 'entries', id);
+      const reviewerName = usersMap[currentUser.uid]?.name || currentUser.email;
+      const target = entriesList.find(e => e.id === id);
+
       await updateDoc(ref, {
         status: decision,
         approvedBy: currentUser.uid,
-        approvedByName: usersMap[currentUser.uid]?.name || currentUser.email
+        approvedByName: reviewerName
       });
+
+      if (target) {
+        const word = decision === 'approved' ? 'aprobado' : 'rechazado';
+        sendNtfy('Los Milillos 365', `${reviewerName} ha ${word} el vídeo de ${target.userName}.`, decision === 'approved' ? 'white_check_mark' : 'x');
+      }
     };
 
     window.deleteEntry = async (id) => {
@@ -823,7 +966,6 @@
       const currentQ = getQuarterKey(currentDate);
       const closedDates = getClosedChallengeDates(currentDate);
 
-      // Control del límite de 1 vídeo al día en la pestaña Subir
       if (currentUser) {
         const myTodayApproved = entriesList.find(e => e.uid === currentUser.uid && e.date === currentDate && e.status === 'approved');
         const myTodayPending = entriesList.find(e => e.uid === currentUser.uid && e.date === currentDate && e.status === 'pending');
@@ -854,7 +996,6 @@
         }
       }
 
-      // Panel de Administrador
       const adminPanel = document.getElementById('adminPanel');
       if (isAdmin()) {
         adminPanel.classList.remove('hidden');
@@ -1007,7 +1148,6 @@
         </div>
       `).join('');
 
-      // SOLO LOS PENDIENTES PARA EL BADGE Y EL CONTADOR
       const pendingOnly = entriesList.filter(e => e.status === 'pending');
       document.getElementById('pendingCount').textContent = `${pendingOnly.length} pendientes`;
       const badge = document.getElementById('navBadge');
@@ -1018,7 +1158,6 @@
         badge.classList.add('hidden');
       }
 
-      // EN LA LISTA SE MUESTRAN TODOS LOS VÍDEOS DE HOY (PENDIENTES, APROBADOS O RECHAZADOS)
       const todayVideos = entriesList.filter(e => e.date === currentDate && e.videoUrl);
 
       const verifyList = document.getElementById('verifyList');
@@ -1084,9 +1223,14 @@
               ${e.videoUrl ? `<video src="${e.videoUrl}" controls playsinline class="w-full rounded-xl bg-black max-h-72"></video>` : ''}
               ${e.note ? `<p class="text-xs text-gray-300 italic">"${e.note}"</p>` : ''}
               ${e.videoUrl ? `
-                <a href="${dlUrl}" download target="_blank" rel="noopener" class="block w-full py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold text-xs text-center transition">
-                  Descargar vídeo ⬇️
-                </a>
+                <div class="grid grid-cols-2 gap-2">
+                  <a href="${dlUrl}" download target="_blank" rel="noopener" class="py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold text-xs text-center transition">
+                    Descargar ⬇️
+                  </a>
+                  <button onclick="replyToVideo('${e.id}', '${(e.userName || '').replace(/'/g, "\\'")}', '${e.date}')" class="py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-brand font-semibold text-xs text-center transition">
+                    Comentar en chat 💬
+                  </button>
+                </div>
               ` : ''}
               ${actionHtml}
             </div>
@@ -1099,6 +1243,7 @@
       currentUser = user;
       if (unsubUsers) { unsubUsers(); unsubUsers = null; }
       if (unsubEntries) { unsubEntries(); unsubEntries = null; }
+      if (unsubMessages) { unsubMessages(); unsubMessages = null; }
 
       if (user) {
         document.getElementById('authScreen').classList.add('hidden');
@@ -1109,12 +1254,19 @@
           snap.forEach(d => usersMap[d.id] = d.data());
           document.getElementById('userBadge').textContent = usersMap[user.uid]?.name || user.email.split('@')[0];
           renderAll();
+          renderChat();
         });
 
-        const q = query(collection(db, 'entries'), orderBy('date', 'desc'));
-        unsubEntries = onSnapshot(q, (snap) => {
+        const qEntries = query(collection(db, 'entries'), orderBy('date', 'desc'));
+        unsubEntries = onSnapshot(qEntries, (snap) => {
           entriesList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           renderAll();
+        });
+
+        const qMessages = query(collection(db, 'messages'), orderBy('createdAt', 'asc'), limit(100));
+        unsubMessages = onSnapshot(qMessages, (snap) => {
+          messagesList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderChat();
         });
       } else {
         document.getElementById('authScreen').classList.remove('hidden');
