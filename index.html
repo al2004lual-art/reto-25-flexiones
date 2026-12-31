@@ -36,28 +36,28 @@
   <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-surface border border-gray-800 rounded-2xl p-6 shadow-2xl">
       <div class="text-center mb-6">
-        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-brand/20 text-brand flex items-center justify-center text-3xl">💪</div>
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-brand/20 text-brand flex items-center justify-center text-3xl">ðª</div>
         <h1 class="text-2xl font-bold text-white">Las flexiones de los milillos</h1>
-        <p class="text-sm text-gray-400 mt-1">Inicio: 1 enero 2027 · Penalización 5€, 4€, 3€, 2€...</p>
+        <p class="text-sm text-gray-400 mt-1">Inicio: 1 enero 2027 Â· PenalizaciÃ³n 5â¬, 4â¬, 3â¬, 2â¬...</p>
       </div>
 
       <div class="flex bg-gray-900 rounded-xl p-1 mb-5">
-        <button id="tabLogin" onclick="setAuthMode('login')" class="flex-1 py-2 text-sm font-medium rounded-lg bg-gray-800 text-white">Iniciar sesión</button>
+        <button id="tabLogin" onclick="setAuthMode('login')" class="flex-1 py-2 text-sm font-medium rounded-lg bg-gray-800 text-white">Iniciar sesiÃ³n</button>
         <button id="tabRegister" onclick="setAuthMode('register')" class="flex-1 py-2 text-sm font-medium rounded-lg text-gray-400">Crear cuenta</button>
       </div>
 
       <form id="authForm" onsubmit="handleAuth(event)" class="space-y-4">
         <div id="nameGroup" class="hidden">
           <label class="block text-xs text-gray-400 mb-1">Tu nombre en el grupo</label>
-          <input id="authName" type="text" placeholder="Ej: Álvaro" class="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white focus:border-brand focus:outline-none" />
+          <input id="authName" type="text" placeholder="Ej: Ãlvaro" class="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white focus:border-brand focus:outline-none" />
         </div>
         <div>
-          <label class="block text-xs text-gray-400 mb-1">Correo electrónico</label>
+          <label class="block text-xs text-gray-400 mb-1">Correo electrÃ³nico</label>
           <input id="authEmail" type="email" required placeholder="tu@correo.com" class="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white focus:border-brand focus:outline-none" />
         </div>
         <div>
-          <label class="block text-xs text-gray-400 mb-1">Contraseña</label>
-          <input id="authPass" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white focus:border-brand focus:outline-none" />
+          <label class="block text-xs text-gray-400 mb-1">ContraseÃ±a</label>
+          <input id="authPass" type="password" required minlength="6" placeholder="MÃ­nimo 6 caracteres" class="w-full px-4 py-3 rounded-xl bg-gray-900 border border-gray-700 text-white focus:border-brand focus:outline-none" />
         </div>
         <p id="authError" class="text-xs text-red-400 hidden"></p>
         <button id="authSubmit" type="submit" class="w-full py-3 rounded-xl bg-brand hover:bg-green-400 text-gray-950 font-bold transition">Entrar</button>
@@ -89,7 +89,7 @@
     <div class="max-w-lg mx-auto px-4 pt-3">
       <div class="bg-surface border border-gray-800 rounded-2xl px-4 py-3 flex items-center justify-between shadow-sm">
         <div>
-          <p class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Hoy · Hora canaria</p>
+          <p class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Hoy Â· Hora canaria</p>
           <p id="canaryDateLabel" class="text-sm font-bold text-white capitalize">Cargando fecha...</p>
         </div>
         <div class="text-right">
@@ -106,7 +106,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-surface border border-gray-800 rounded-2xl p-4">
             <p class="text-xs text-gray-400">Bote total grupo</p>
-            <p id="statTotalPot" class="text-2xl font-extrabold text-amber-400 mt-1">0 €</p>
+            <p id="statTotalPot" class="text-2xl font-extrabold text-amber-400 mt-1">0 â¬</p>
           </div>
           <div class="bg-surface border border-gray-800 rounded-2xl p-4">
             <p class="text-xs text-gray-400">Flexiones totales</p>
@@ -117,28 +117,28 @@
         <div class="bg-surface border border-gray-800 rounded-2xl p-4 flex items-center justify-between">
           <div>
             <p class="text-xs text-gray-400">Tu deuda este trimestre</p>
-            <p id="myQuarterDebt" class="text-xl font-bold text-white">0 €</p>
+            <p id="myQuarterDebt" class="text-xl font-bold text-white">0 â¬</p>
           </div>
           <div class="text-right">
             <p class="text-xs text-gray-400">Siguiente fallo cuesta</p>
-            <p id="myNextPenalty" class="text-xl font-bold text-red-400">5 €</p>
+            <p id="myNextPenalty" class="text-xl font-bold text-red-400">5 â¬</p>
           </div>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-2">
-            <h2 class="text-sm font-semibold text-gray-300">Clasificación del grupo</h2>
+            <h2 class="text-sm font-semibold text-gray-300">ClasificaciÃ³n del grupo</h2>
             <span class="text-[11px] text-gray-500">Toca un nombre para ver detalles</span>
           </div>
           <div id="rankingList" class="space-y-3"></div>
         </div>
       </section>
 
-      <!-- VISTA: SUBIR VÍDEO -->
+      <!-- VISTA: SUBIR VÃDEO -->
       <section id="view-upload" class="hidden space-y-4">
         <div id="alreadyUploadedCard" class="hidden bg-surface border border-brand/40 rounded-2xl p-6 text-center space-y-3">
-          <div class="text-4xl">✅</div>
-          <h2 id="alreadyUploadedTitle" class="text-lg font-bold text-white">Ya has subido el vídeo de hoy</h2>
+          <div class="text-4xl">â</div>
+          <h2 id="alreadyUploadedTitle" class="text-lg font-bold text-white">Ya has subido el vÃ­deo de hoy</h2>
           <p id="alreadyUploadedDesc" class="text-xs text-gray-400"></p>
           <button id="alreadyUploadedBtn" onclick="switchTab('verify')" class="w-full py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-sm font-semibold transition">
             Ir a Verificar
@@ -147,15 +147,15 @@
 
         <div id="uploadFormCard" class="bg-surface border border-gray-800 rounded-2xl p-4 space-y-4">
           <div>
-            <h2 class="text-lg font-bold text-white">Subir vídeo de hoy</h2>
+            <h2 class="text-lg font-bold text-white">Subir vÃ­deo de hoy</h2>
             <p id="uploadTodayBadge" class="text-xs text-brand font-medium mt-0.5 capitalize"></p>
           </div>
 
           <div>
             <label class="block w-full border-2 border-dashed border-gray-700 hover:border-brand rounded-2xl p-6 text-center cursor-pointer transition">
-              <div class="text-3xl mb-2">🎥</div>
-              <p id="fileLabel" class="text-sm text-gray-300 font-medium">Toca para elegir vídeo de la galería</p>
-              <p class="text-xs text-gray-500 mt-1">Se sube directo al día actual · Máx. ~100 MB</p>
+              <div class="text-3xl mb-2">ð¥</div>
+              <p id="fileLabel" class="text-sm text-gray-300 font-medium">Toca para elegir vÃ­deo de la galerÃ­a</p>
+              <p class="text-xs text-gray-500 mt-1">Se sube directo al dÃ­a actual Â· MÃ¡x. ~100 MB</p>
               <input id="videoInput" type="file" accept="video/*" class="hidden" onchange="previewLocalVideo(event)" />
             </label>
           </div>
@@ -166,12 +166,12 @@
 
           <div>
             <label class="block text-xs text-gray-400 mb-1">Nota opcional</label>
-            <input id="uploadNote" type="text" placeholder="Ej: Hechas en casa del tirón" class="w-full px-3 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-white" />
+            <input id="uploadNote" type="text" placeholder="Ej: Hechas en casa del tirÃ³n" class="w-full px-3 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-white" />
           </div>
 
           <div id="uploadProgressBox" class="hidden space-y-1.5">
             <div class="flex justify-between text-xs text-gray-300">
-              <span>Subiendo vídeo...</span>
+              <span>Subiendo vÃ­deo...</span>
               <span id="uploadPct">0%</span>
             </div>
             <div class="w-full bg-gray-800 rounded-full h-2.5 overflow-hidden">
@@ -182,20 +182,20 @@
           <p id="uploadError" class="text-xs text-red-400 hidden"></p>
           <p id="uploadSuccess" class="text-xs text-brand hidden"></p>
 
-          <button id="btnUpload" onclick="submitVideoEntry()" class="w-full py-3.5 rounded-xl bg-brand hover:bg-green-400 text-gray-950 font-bold transition">Subir vídeo</button>
+          <button id="btnUpload" onclick="submitVideoEntry()" class="w-full py-3.5 rounded-xl bg-brand hover:bg-green-400 text-gray-950 font-bold transition">Subir vÃ­deo</button>
         </div>
 
         <div id="manualFailCard" class="bg-surface border border-gray-800 rounded-2xl p-4">
-          <h3 class="text-sm font-semibold text-gray-300 mb-2">¿No pudiste hacerlas hoy?</h3>
-          <p class="text-xs text-gray-400 mb-3">Si no subes vídeo antes de las 00:00 (hora canaria), el sistema te sumará el fallo automáticamente al cambiar de día. También puedes marcarlo antes manualmente:</p>
+          <h3 class="text-sm font-semibold text-gray-300 mb-2">Â¿No pudiste hacerlas hoy?</h3>
+          <p class="text-xs text-gray-400 mb-3">Si no subes vÃ­deo antes de las 00:00 (hora canaria), el sistema te sumarÃ¡ el fallo automÃ¡ticamente al cambiar de dÃ­a. TambiÃ©n puedes marcarlo antes manualmente:</p>
           <button onclick="markManualFail()" class="w-full py-2.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 text-sm font-semibold">Marcar hoy como fallado</button>
         </div>
       </section>
 
-      <!-- VISTA: VERIFICAR VÍDEOS -->
+      <!-- VISTA: VERIFICAR VÃDEOS -->
       <section id="view-verify" class="hidden space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-lg font-bold text-white">Vídeos de hoy</h2>
+          <h2 class="text-lg font-bold text-white">VÃ­deos de hoy</h2>
           <span id="pendingCount" class="text-xs bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full font-semibold">0 pendientes</span>
         </div>
         <div id="verifyList" class="space-y-4"></div>
@@ -205,7 +205,7 @@
       <section id="view-chat" class="hidden space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold text-white">Chat del grupo</h2>
-          <span class="text-[11px] text-gray-400">Avisos vía ntfy</span>
+          <span class="text-[11px] text-gray-400">Avisos vÃ­a ntfy</span>
         </div>
 
         <!-- LISTA DE MENSAJES -->
@@ -213,13 +213,13 @@
           <p class="text-xs text-gray-500 text-center py-4">Cargando mensajes...</p>
         </div>
 
-        <!-- BARRA DE RESPUESTA A VÍDEO (OPCIONAL) -->
+        <!-- BARRA DE RESPUESTA A VÃDEO (OPCIONAL) -->
         <div id="replyPreviewBox" class="hidden bg-gray-900 border border-brand/40 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
           <p id="replyPreviewText" class="text-xs text-brand truncate"></p>
-          <button type="button" onclick="clearChatReply()" class="text-gray-400 hover:text-white text-xs font-bold px-1">✕</button>
+          <button type="button" onclick="clearChatReply()" class="text-gray-400 hover:text-white text-xs font-bold px-1">â</button>
         </div>
 
-        <!-- FORMULARIO DE ENVÍO -->
+        <!-- FORMULARIO DE ENVÃO -->
         <form onsubmit="sendChatMessage(event)" class="flex gap-2">
           <input id="chatInput" type="text" placeholder="Escribe un mensaje..." autocomplete="off"
             class="flex-1 px-4 py-3 rounded-xl bg-surface border border-gray-700 text-sm text-white focus:border-brand focus:outline-none" />
@@ -233,10 +233,10 @@
       <section id="view-rules" class="hidden space-y-4">
         <div id="adminPanel" class="hidden bg-surface border border-amber-500/40 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold text-amber-400">🛠️ Panel de Administrador</h2>
+            <h2 class="text-base font-bold text-amber-400">ð ï¸ Panel de Administrador</h2>
             <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-semibold uppercase">Solo admin</span>
           </div>
-          <p class="text-xs text-gray-400">Marca manualmente un día como completado o fallado para cualquier miembro del grupo (por ejemplo, si grabó el vídeo pero no le dio tiempo a subirlo).</p>
+          <p class="text-xs text-gray-400">Marca manualmente un dÃ­a como completado o fallado para cualquier miembro del grupo (por ejemplo, si grabÃ³ el vÃ­deo pero no le dio tiempo a subirlo).</p>
           <div class="space-y-2.5">
             <div>
               <label class="block text-xs text-gray-400 mb-1">Participante</label>
@@ -247,8 +247,8 @@
               <input id="adminDateInput" type="date" class="w-full px-3 py-2.5 rounded-xl bg-gray-900 border border-gray-700 text-white text-sm" />
             </div>
             <div class="grid grid-cols-2 gap-2 pt-1">
-              <button onclick="adminSetDay('approved')" class="py-2.5 rounded-xl bg-brand text-gray-950 font-bold text-xs">Completar día ✓</button>
-              <button onclick="adminSetDay('failed')" class="py-2.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-bold text-xs">Marcar fallo ✕</button>
+              <button onclick="adminSetDay('approved')" class="py-2.5 rounded-xl bg-brand text-gray-950 font-bold text-xs">Completar dÃ­a â</button>
+              <button onclick="adminSetDay('failed')" class="py-2.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-bold text-xs">Marcar fallo â</button>
             </div>
             <p id="adminFeedback" class="text-xs text-brand hidden text-center pt-1"></p>
           </div>
@@ -258,19 +258,19 @@
           <h2 class="text-lg font-bold text-white">Reglas del reto</h2>
           <ul class="text-sm text-gray-300 space-y-2 list-disc list-inside">
             <li>Fecha de inicio: <strong class="text-white">1 de enero de 2027</strong>.</li>
-            <li>Objetivo diario: <strong class="text-white">25 flexiones</strong> con técnica válida.</li>
-            <li>Solo se permite <strong class="text-white">1 vídeo al día</strong> (puedes borrar el tuyo para volver a subir otro).</li>
-            <li>Cada día va de <strong class="text-white">00:00 a 23:59 hora canaria</strong> (se adapta automáticamente a los cambios de hora).</li>
-            <li>Si al terminar el día no has subido vídeo (o te lo han rechazado), se te suma <strong class="text-white">automáticamente como fallo</strong> al cambiar de día.</li>
-            <li>Penalizaciones por cada día fallado en el trimestre:
+            <li>Objetivo diario: <strong class="text-white">25 flexiones</strong> con tÃ©cnica vÃ¡lida.</li>
+            <li>Solo se permite <strong class="text-white">1 vÃ­deo al dÃ­a</strong> (puedes borrar el tuyo para volver a subir otro).</li>
+            <li>Cada dÃ­a va de <strong class="text-white">00:00 a 23:59 hora canaria</strong> (se adapta automÃ¡ticamente a los cambios de hora).</li>
+            <li>Si al terminar el dÃ­a no has subido vÃ­deo (o te lo han rechazado), se te suma <strong class="text-white">automÃ¡ticamente como fallo</strong> al cambiar de dÃ­a.</li>
+            <li>Penalizaciones por cada dÃ­a fallado en el trimestre:
               <div class="flex gap-2 mt-2 flex-wrap">
-                <span class="px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 text-xs font-bold">1º fallo: 5 €</span>
-                <span class="px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-300 text-xs font-bold">2º fallo: 4 €</span>
-                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold">3º fallo: 3 €</span>
-                <span class="px-2.5 py-1 rounded-lg bg-yellow-500/20 text-yellow-300 text-xs font-bold">4º+: 2 €</span>
+                <span class="px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 text-xs font-bold">1Âº fallo: 5 â¬</span>
+                <span class="px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-300 text-xs font-bold">2Âº fallo: 4 â¬</span>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold">3Âº fallo: 3 â¬</span>
+                <span class="px-2.5 py-1 rounded-lg bg-yellow-500/20 text-yellow-300 text-xs font-bold">4Âº+: 2 â¬</span>
               </div>
             </li>
-            <li>Cada <strong class="text-white">3 meses</strong> (T1, T2, T3, T4) se reinicia el contador y el siguiente fallo vuelve a empezar en 5 €.</li>
+            <li>Cada <strong class="text-white">3 meses</strong> (T1, T2, T3, T4) se reinicia el contador y el siguiente fallo vuelve a empezar en 5 â¬.</li>
           </ul>
         </div>
 
@@ -282,30 +282,30 @@
 
     </main>
 
-    <!-- NAVEGACIÓN INFERIOR (5 PESTAÑAS) -->
+    <!-- NAVEGACIÃN INFERIOR (5 PESTAÃAS) -->
     <nav class="fixed bottom-0 inset-x-0 bg-surface/95 backdrop-blur border-t border-gray-800 nav-pb z-30">
       <div class="max-w-lg mx-auto grid grid-cols-5">
         <button onclick="switchTab('ranking')" data-tab="ranking" class="nav-btn py-3 flex flex-col items-center gap-1 text-brand">
-          <span class="text-lg">🏆</span><span class="text-[10px] font-medium">Ranking</span>
+          <span class="text-lg">ð</span><span class="text-[10px] font-medium">Ranking</span>
         </button>
         <button onclick="switchTab('upload')" data-tab="upload" class="nav-btn py-3 flex flex-col items-center gap-1 text-gray-400">
-          <span class="text-lg">➕</span><span class="text-[10px] font-medium">Subir</span>
+          <span class="text-lg">â</span><span class="text-[10px] font-medium">Subir</span>
         </button>
         <button onclick="switchTab('verify')" data-tab="verify" class="nav-btn py-3 flex flex-col items-center gap-1 text-gray-400 relative">
-          <span class="text-lg">✅</span><span class="text-[10px] font-medium">Verificar</span>
+          <span class="text-lg">â</span><span class="text-[10px] font-medium">Verificar</span>
           <span id="navBadge" class="hidden absolute top-2 right-3 w-4 h-4 rounded-full bg-amber-400 text-gray-950 text-[10px] font-bold flex items-center justify-center">0</span>
         </button>
         <button onclick="switchTab('chat')" data-tab="chat" class="nav-btn py-3 flex flex-col items-center gap-1 text-gray-400">
-          <span class="text-lg">💬</span><span class="text-[10px] font-medium">Chat</span>
+          <span class="text-lg">ð¬</span><span class="text-[10px] font-medium">Chat</span>
         </button>
         <button onclick="switchTab('rules')" data-tab="rules" class="nav-btn py-3 flex flex-col items-center gap-1 text-gray-400">
-          <span class="text-lg">💰</span><span class="text-[10px] font-medium">Bote</span>
+          <span class="text-lg">ð°</span><span class="text-[10px] font-medium">Bote</span>
         </button>
       </div>
     </nav>
   </div>
 
-  <!-- MODAL PERFIL / ESTADÍSTICAS DEL PARTICIPANTE -->
+  <!-- MODAL PERFIL / ESTADÃSTICAS DEL PARTICIPANTE -->
   <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeProfileModal(event)">
     <div class="w-full max-w-md bg-surface border border-gray-800 rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] overflow-y-auto space-y-4" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between">
@@ -316,11 +316,11 @@
             <p id="modalReps" class="text-xs text-brand font-semibold"></p>
           </div>
         </div>
-        <button onclick="closeProfileModal()" class="w-8 h-8 rounded-full bg-gray-800 text-gray-300 flex items-center justify-center text-sm">✕</button>
+        <button onclick="closeProfileModal()" class="w-8 h-8 rounded-full bg-gray-800 text-gray-300 flex items-center justify-center text-sm">â</button>
       </div>
 
       <button id="modalChangePhotoBtn" onclick="document.getElementById('avatarInput').click()" class="hidden w-full py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-xs text-gray-200 font-semibold transition">
-        Cambiar mi foto de perfil 📷
+        Cambiar mi foto de perfil ð·
       </button>
 
       <div>
@@ -336,7 +336,7 @@
           </div>
           <div class="bg-gray-900 rounded-xl py-2.5 px-1">
             <p class="text-[10px] text-gray-400 uppercase">Bote total</p>
-            <p id="modalTotalDebt" class="text-base font-extrabold text-amber-400 mt-0.5">0 €</p>
+            <p id="modalTotalDebt" class="text-base font-extrabold text-amber-400 mt-0.5">0 â¬</p>
           </div>
         </div>
       </div>
@@ -362,10 +362,10 @@
     // FECHA DE INICIO OFICIAL DEL RETO
     const CHALLENGE_START_DATE = '2027-01-01';
 
-    // CANAL DE NTFY (debe coincidir exactamente con la app ntfy)
+    // CANAL DE NTFY (cÃ¡mbialo si quieres un nombre Ãºnico y suscrÃ­bete en la app ntfy)
     const NTFY_TOPIC = 'los-milillos-365-reto-9921';
 
-    // PON AQUÍ TU CORREO DE ADMINISTRADOR (en minúsculas)
+    // PON AQUÃ TU CORREO DE ADMINISTRADOR (en minÃºsculas)
     const ADMIN_EMAILS = ['al2004lual@gmail.com'];
 
     // TUS DATOS DE CLOUDINARY
@@ -400,12 +400,11 @@
     let unsubMessages = null;
     let lastRenderedDateStr = null;
 
-    const sendNtfy = async (title, message, tags = 'muscle') => {
+        const sendNtfy = async (title, message, tags = 'muscle') => {
       if (!NTFY_TOPIC) return;
       try {
         await fetch('https://ntfy.sh', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             topic: NTFY_TOPIC,
             title: title,
@@ -504,7 +503,7 @@
       document.getElementById('canaryDateLabel').textContent = dateLabel;
       const uploadBadge = document.getElementById('uploadTodayBadge');
       if (uploadBadge) {
-        uploadBadge.textContent = `Se registrará para: ${dateLabel} (${parts.dateStr})`;
+        uploadBadge.textContent = `Se registrarÃ¡ para: ${dateLabel} (${parts.dateStr})`;
       }
 
       const secondsPassed = parts.hour * 3600 + parts.minute * 60 + parts.second;
@@ -588,9 +587,9 @@
         }
       } catch (err) {
         errEl.textContent = err.code === 'auth/invalid-credential'
-          ? 'Correo o contraseña incorrectos.'
+          ? 'Correo o contraseÃ±a incorrectos.'
           : err.code === 'auth/email-already-in-use'
-          ? 'Ese correo ya está registrado.'
+          ? 'Ese correo ya estÃ¡ registrado.'
           : 'Error: ' + err.message;
         errEl.classList.remove('hidden');
       }
@@ -614,8 +613,8 @@
     };
 
     window.replyToVideo = (entryId, userName, date) => {
-      pendingReply = { entryId, label: `Vídeo de ${userName} (${date})` };
-      document.getElementById('replyPreviewText').textContent = `↩ Respondiendo a: ${pendingReply.label}`;
+      pendingReply = { entryId, label: `VÃ­deo de ${userName} (${date})` };
+      document.getElementById('replyPreviewText').textContent = `â© Respondiendo a: ${pendingReply.label}`;
       document.getElementById('replyPreviewBox').classList.remove('hidden');
       switchTab('chat');
       document.getElementById('chatInput').focus();
@@ -652,7 +651,7 @@
         const ntfyBody = replyData
           ? `${userName} (${replyData.label}): ${text}`
           : `${userName}: ${text}`;
-        await sendNtfy('Los Milillos - Chat', ntfyBody, 'speech_balloon');
+        sendNtfy('Los Milillos Â· Chat', ntfyBody, 'speech_balloon');
       } catch (err) {
         alert('Error al enviar el mensaje: ' + err.message);
       }
@@ -662,7 +661,7 @@
       const box = document.getElementById('chatMessages');
       if (!box) return;
       if (messagesList.length === 0) {
-        box.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">Aún no hay mensajes. ¡Rompe el hielo!</p>`;
+        box.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">AÃºn no hay mensajes. Â¡Rompe el hielo!</p>`;
         return;
       }
       box.innerHTML = messagesList.map(m => {
@@ -679,7 +678,7 @@
                 <span class="text-[11px] font-bold ${isMe ? 'text-brand' : 'text-gray-300'}">${escapeHtml(m.userName || 'Miembro')}</span>
                 <span class="text-[10px] text-gray-400">${timeLabel}</span>
               </div>
-              ${m.replyTo ? `<div class="text-[10px] bg-black/30 border-l-2 border-brand px-2 py-1 rounded mb-1 text-gray-300">↩ ${escapeHtml(m.replyTo)}</div>` : ''}
+              ${m.replyTo ? `<div class="text-[10px] bg-black/30 border-l-2 border-brand px-2 py-1 rounded mb-1 text-gray-300">â© ${escapeHtml(m.replyTo)}</div>` : ''}
               <p class="text-sm break-words leading-snug">${escapeHtml(m.text || '')}</p>
             </div>
           </div>
@@ -742,14 +741,14 @@
           if (xhr.status >= 200 && xhr.status < 300) {
             resolve(JSON.parse(xhr.responseText).secure_url);
           } else {
-            let msg = 'Cloudinary rechazó la subida: ' + xhr.responseText;
+            let msg = 'Cloudinary rechazÃ³ la subida: ' + xhr.responseText;
             if (xhr.responseText.toLowerCase().includes('file size too large')) {
-              msg = 'El vídeo supera el límite de 100 MB de Cloudinary. Recórtalo o baja la calidad antes de subirlo.';
+              msg = 'El vÃ­deo supera el lÃ­mite de 100 MB de Cloudinary. RecÃ³rtalo o baja la calidad antes de subirlo.';
             }
             reject(new Error(msg));
           }
         };
-        xhr.onerror = () => reject(new Error('Error de red al subir el vídeo.'));
+        xhr.onerror = () => reject(new Error('Error de red al subir el vÃ­deo.'));
         xhr.send(form);
       });
     }
@@ -760,7 +759,7 @@
         e => e.uid === currentUser.uid && e.date === date && (e.status === 'pending' || e.status === 'approved')
       );
       if (alreadyHasToday) {
-        alert('Ya has subido el vídeo de hoy. Si te equivocaste, elimínalo primero en Verificar.');
+        alert('Ya has subido el vÃ­deo de hoy. Si te equivocaste, elimÃ­nalo primero en Verificar.');
         return;
       }
 
@@ -772,14 +771,14 @@
       okEl.classList.add('hidden');
 
       if (!file) {
-        errEl.textContent = 'Selecciona un vídeo de tu galería primero.';
+        errEl.textContent = 'Selecciona un vÃ­deo de tu galerÃ­a primero.';
         errEl.classList.remove('hidden');
         return;
       }
 
       const sizeMB = file.size / (1024 * 1024);
       if (sizeMB > 100) {
-        errEl.textContent = `Este vídeo pesa ${sizeMB.toFixed(1)} MB y el límite gratuito de Cloudinary es 100 MB. Recórtalo o baja la resolución (720p).`;
+        errEl.textContent = `Este vÃ­deo pesa ${sizeMB.toFixed(1)} MB y el lÃ­mite gratuito de Cloudinary es 100 MB. RecÃ³rtalo o baja la resoluciÃ³n (720p).`;
         errEl.classList.remove('hidden');
         return;
       }
@@ -810,13 +809,13 @@
           createdAt: serverTimestamp()
         });
 
-        await sendNtfy('Los Milillos 365', `${uploaderName} ha subido su vídeo de hoy. ¡Entrad a verificarlo!`, 'muscle');
+        sendNtfy('Los Milillos 365', `${uploaderName} ha subido su vÃ­deo de hoy. Â¡Entrad a verificarlo!`, 'muscle');
 
         document.getElementById('videoInput').value = '';
         document.getElementById('uploadNote').value = '';
-        document.getElementById('fileLabel').textContent = 'Toca para elegir vídeo de la galería';
+        document.getElementById('fileLabel').textContent = 'Toca para elegir vÃ­deo de la galerÃ­a';
         document.getElementById('localPreviewBox').classList.add('hidden');
-        okEl.textContent = `¡Vídeo subido para hoy (${date})!`;
+        okEl.textContent = `Â¡VÃ­deo subido para hoy (${date})!`;
         okEl.classList.remove('hidden');
       } catch (err) {
         errEl.textContent = err.message;
@@ -833,7 +832,7 @@
 
     window.markManualFail = async () => {
       const date = todayStr();
-      if (!confirm(`¿Seguro que quieres marcar hoy (${date}) como día fallado?`)) return;
+      if (!confirm(`Â¿Seguro que quieres marcar hoy (${date}) como dÃ­a fallado?`)) return;
       await addDoc(collection(db, 'entries'), {
         uid: currentUser.uid,
         userName: usersMap[currentUser.uid]?.name || currentUser.email,
@@ -857,7 +856,7 @@
 
       const userName = usersMap[uid]?.name || 'Miembro';
       const label = status === 'approved' ? 'COMPLETADO' : 'FALLADO';
-      if (!confirm(`¿Marcar el ${date} como ${label} para ${userName}?`)) return;
+      if (!confirm(`Â¿Marcar el ${date} como ${label} para ${userName}?`)) return;
 
       try {
         const existingEntries = entriesList.filter(e => e.uid === uid && e.date === date);
@@ -898,12 +897,12 @@
 
       if (target) {
         const word = decision === 'approved' ? 'aprobado' : 'rechazado';
-        await sendNtfy('Los Milillos 365', `${reviewerName} ha ${word} el vídeo de ${target.userName}.`, decision === 'approved' ? 'white_check_mark' : 'x');
+        sendNtfy('Los Milillos 365', `${reviewerName} ha ${word} el vÃ­deo de ${target.userName}.`, decision === 'approved' ? 'white_check_mark' : 'x');
       }
     };
 
     window.deleteEntry = async (id) => {
-      if (!confirm('¿Seguro que quieres eliminar este vídeo?')) return;
+      if (!confirm('Â¿Seguro que quieres eliminar este vÃ­deo?')) return;
       try {
         await deleteDoc(doc(db, 'entries', id));
       } catch (err) {
@@ -920,7 +919,7 @@
       document.getElementById('modalReps').textContent = `${s.reps} flexiones totales`;
       document.getElementById('modalTotalDone').textContent = s.done;
       document.getElementById('modalTotalFails').textContent = s.totalFails;
-      document.getElementById('modalTotalDebt').textContent = `${s.totalDebt} €`;
+      document.getElementById('modalTotalDebt').textContent = `${s.totalDebt} â¬`;
       document.getElementById('modalChangePhotoBtn').classList.toggle('hidden', !isMe);
 
       const currentQ = getQuarterKey(todayStr());
@@ -948,7 +947,7 @@
               </div>
               <div>
                 <p class="text-[10px] text-gray-400">Bote</p>
-                <p class="text-sm font-bold text-amber-400">${debt} €</p>
+                <p class="text-sm font-bold text-amber-400">${debt} â¬</p>
               </div>
             </div>
           </div>
@@ -981,13 +980,13 @@
           formCard.classList.add('hidden');
           failCard.classList.add('hidden');
           if (myTodayApproved) {
-            document.getElementById('alreadyUploadedTitle').textContent = '¡Vídeo de hoy aprobado!';
-            document.getElementById('alreadyUploadedDesc').textContent = `Ya has cumplido las 25 flexiones de hoy (${currentDate}). Si necesitas borrarlo, puedes hacerlo en la pestaña Verificar.`;
+            document.getElementById('alreadyUploadedTitle').textContent = 'Â¡VÃ­deo de hoy aprobado!';
+            document.getElementById('alreadyUploadedDesc').textContent = `Ya has cumplido las 25 flexiones de hoy (${currentDate}). Si necesitas borrarlo, puedes hacerlo en la pestaÃ±a Verificar.`;
             document.getElementById('alreadyUploadedBtn').textContent = 'Ir a Verificar';
             document.getElementById('alreadyUploadedBtn').onclick = () => switchTab('verify');
           } else {
-            document.getElementById('alreadyUploadedTitle').textContent = 'Ya has subido el vídeo de hoy';
-            document.getElementById('alreadyUploadedDesc').textContent = 'Está esperando revisión. Si te equivocaste de vídeo, elimínalo en la pestaña Verificar para poder subir otro.';
+            document.getElementById('alreadyUploadedTitle').textContent = 'Ya has subido el vÃ­deo de hoy';
+            document.getElementById('alreadyUploadedDesc').textContent = 'EstÃ¡ esperando revisiÃ³n. Si te equivocaste de vÃ­deo, elimÃ­nalo en la pestaÃ±a Verificar para poder subir otro.';
             document.getElementById('alreadyUploadedBtn').textContent = 'Ir a Verificar';
             document.getElementById('alreadyUploadedBtn').onclick = () => switchTab('verify');
           }
@@ -1095,13 +1094,13 @@
 
       latestStatsMap = stats;
 
-      document.getElementById('statTotalPot').textContent = `${groupPot} €`;
+      document.getElementById('statTotalPot').textContent = `${groupPot} â¬`;
       document.getElementById('statTotalReps').textContent = `${groupReps}`;
 
       if (currentUser && stats[currentUser.uid]) {
         const me = stats[currentUser.uid];
-        document.getElementById('myQuarterDebt').textContent = `${me.quarterDebt} €`;
-        document.getElementById('myNextPenalty').textContent = `${penaltyForFailNumber(me.quarterFails + 1)} €`;
+        document.getElementById('myQuarterDebt').textContent = `${me.quarterDebt} â¬`;
+        document.getElementById('myNextPenalty').textContent = `${penaltyForFailNumber(me.quarterFails + 1)} â¬`;
         document.getElementById('headerAvatar').innerHTML = me.photoUrl
           ? `<img src="${me.photoUrl}" class="w-6 h-6 rounded-full object-cover" />`
           : (me.name || '?').trim().charAt(0).toUpperCase();
@@ -1115,12 +1114,12 @@
               ${avatarHtml(s.name, s.photoUrl, 'w-10 h-10 text-sm')}
               <div class="min-w-0">
                 <p class="font-bold text-white text-base leading-tight truncate">${s.name}</p>
-                <p class="text-[11px] text-gray-400">Ver estadísticas por trimestre ›</p>
+                <p class="text-[11px] text-gray-400">Ver estadÃ­sticas por trimestre âº</p>
               </div>
             </div>
             <div class="text-right shrink-0">
               <p class="text-base font-extrabold text-brand">${s.reps} flex.</p>
-              <p class="text-xs font-semibold text-amber-400">${s.totalDebt} €</p>
+              <p class="text-xs font-semibold text-amber-400">${s.totalDebt} â¬</p>
             </div>
           </div>
           <div class="grid grid-cols-3 gap-2 pt-2 border-t border-gray-800 text-center">
@@ -1134,7 +1133,7 @@
             </div>
             <div class="bg-gray-900/70 rounded-xl py-2 px-1">
               <p class="text-[10px] text-gray-400 uppercase tracking-wide">Bote perdido</p>
-              <p class="text-sm font-bold text-amber-400 mt-0.5">${s.totalDebt} €</p>
+              <p class="text-sm font-bold text-amber-400 mt-0.5">${s.totalDebt} â¬</p>
             </div>
           </div>
         </button>
@@ -1146,7 +1145,7 @@
             ${avatarHtml(s.name, s.photoUrl, 'w-7 h-7 text-xs')}
             <span class="text-gray-300">${s.name}</span>
           </div>
-          <span class="font-bold text-amber-400">${s.totalDebt} €</span>
+          <span class="font-bold text-amber-400">${s.totalDebt} â¬</span>
         </div>
       `).join('');
 
@@ -1164,7 +1163,7 @@
 
       const verifyList = document.getElementById('verifyList');
       if (todayVideos.length === 0) {
-        verifyList.innerHTML = `<div class="bg-surface border border-gray-800 rounded-2xl p-6 text-center text-sm text-gray-400">Todavía nadie ha subido vídeo hoy 🎥</div>`;
+        verifyList.innerHTML = `<div class="bg-surface border border-gray-800 rounded-2xl p-6 text-center text-sm text-gray-400">TodavÃ­a nadie ha subido vÃ­deo hoy ð¥</div>`;
       } else {
         verifyList.innerHTML = todayVideos.map(e => {
           const isMine = currentUser && e.uid === currentUser.uid;
@@ -1173,9 +1172,9 @@
 
           let statusBadge = `<span class="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">Pendiente</span>`;
           if (e.status === 'approved') {
-            statusBadge = `<span class="text-xs bg-brand/20 text-brand px-2 py-0.5 rounded-full">Verificado ✓</span>`;
+            statusBadge = `<span class="text-xs bg-brand/20 text-brand px-2 py-0.5 rounded-full">Verificado â</span>`;
           } else if (e.status === 'rejected') {
-            statusBadge = `<span class="text-xs bg-red-500/20 text-red-300 px-2 py-0.5 rounded-full">Rechazado ✕</span>`;
+            statusBadge = `<span class="text-xs bg-red-500/20 text-red-300 px-2 py-0.5 rounded-full">Rechazado â</span>`;
           }
 
           let actionHtml = '';
@@ -1183,30 +1182,30 @@
             actionHtml = `
               <div class="space-y-2">
                 <div class="py-2.5 px-3 rounded-xl bg-brand/15 border border-brand/30 text-brand text-xs font-semibold text-center">
-                  ✅ Ya verificado${e.approvedByName ? ` por ${e.approvedByName}` : ''}
+                  â Ya verificado${e.approvedByName ? ` por ${e.approvedByName}` : ''}
                 </div>
-                ${isMine ? `<button onclick="deleteEntry('${e.id}')" class="w-full py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-semibold text-xs">Eliminar vídeo 🗑️</button>` : ''}
+                ${isMine ? `<button onclick="deleteEntry('${e.id}')" class="w-full py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-semibold text-xs">Eliminar vÃ­deo ðï¸</button>` : ''}
               </div>`;
           } else if (e.status === 'rejected') {
             actionHtml = `
               <div class="space-y-2">
                 <div class="py-2.5 px-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-semibold text-center">
-                  ❌ Rechazado${e.approvedByName ? ` por ${e.approvedByName}` : ''}
+                  â Rechazado${e.approvedByName ? ` por ${e.approvedByName}` : ''}
                 </div>
-                ${!isMine ? `<button onclick="reviewEntry('${e.id}', 'approved')" class="w-full py-2.5 rounded-xl bg-brand text-gray-950 font-bold text-xs">Cambiar a Verificado ✓</button>` : ''}
-                ${isMine ? `<button onclick="deleteEntry('${e.id}')" class="w-full py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-semibold text-xs">Eliminar vídeo 🗑️</button>` : ''}
+                ${!isMine ? `<button onclick="reviewEntry('${e.id}', 'approved')" class="w-full py-2.5 rounded-xl bg-brand text-gray-950 font-bold text-xs">Cambiar a Verificado â</button>` : ''}
+                ${isMine ? `<button onclick="deleteEntry('${e.id}')" class="w-full py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-semibold text-xs">Eliminar vÃ­deo ðï¸</button>` : ''}
               </div>`;
           } else if (isMine) {
             actionHtml = `
               <div class="space-y-2">
-                <p class="text-xs text-gray-400 text-center">Esperando a que otro miembro apruebe tu vídeo</p>
-                <button onclick="deleteEntry('${e.id}')" class="w-full py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-semibold text-xs">Eliminar vídeo 🗑️</button>
+                <p class="text-xs text-gray-400 text-center">Esperando a que otro miembro apruebe tu vÃ­deo</p>
+                <button onclick="deleteEntry('${e.id}')" class="w-full py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-semibold text-xs">Eliminar vÃ­deo ðï¸</button>
               </div>`;
           } else {
             actionHtml = `
               <div class="grid grid-cols-2 gap-2">
-                <button onclick="reviewEntry('${e.id}', 'approved')" class="py-2.5 rounded-xl bg-brand text-gray-950 font-bold text-sm">Aprobar ✓</button>
-                <button onclick="reviewEntry('${e.id}', 'rejected')" class="py-2.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-bold text-sm">Rechazar ✕</button>
+                <button onclick="reviewEntry('${e.id}', 'approved')" class="py-2.5 rounded-xl bg-brand text-gray-950 font-bold text-sm">Aprobar â</button>
+                <button onclick="reviewEntry('${e.id}', 'rejected')" class="py-2.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-bold text-sm">Rechazar â</button>
               </div>`;
           }
 
@@ -1217,7 +1216,7 @@
                   ${avatarHtml(e.userName, uPhoto, 'w-9 h-9 text-sm')}
                   <div>
                     <p class="font-bold text-white text-sm">${e.userName}</p>
-                    <p class="text-xs text-gray-400">${e.date} · ${e.quarter}</p>
+                    <p class="text-xs text-gray-400">${e.date} Â· ${e.quarter}</p>
                   </div>
                 </div>
                 ${statusBadge}
@@ -1227,10 +1226,10 @@
               ${e.videoUrl ? `
                 <div class="grid grid-cols-2 gap-2">
                   <a href="${dlUrl}" download target="_blank" rel="noopener" class="py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold text-xs text-center transition">
-                    Descargar ⬇️
+                    Descargar â¬ï¸
                   </a>
                   <button onclick="replyToVideo('${e.id}', '${(e.userName || '').replace(/'/g, "\\'")}', '${e.date}')" class="py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-brand font-semibold text-xs text-center transition">
-                    Comentar en chat 💬
+                    Comentar en chat ð¬
                   </button>
                 </div>
               ` : ''}
