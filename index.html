@@ -35,7 +35,7 @@
       <div class="text-center mb-6">
         <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-brand/20 text-brand flex items-center justify-center text-3xl">💪</div>
         <h1 class="text-2xl font-bold text-white">Reto 25 Flexiones</h1>
-        <p class="text-sm text-gray-400 mt-1">Trimestres T1–T4 · Penalización 5€, 4€, 3€, 2€...</p>
+        <p class="text-sm text-gray-400 mt-1">Inicio: 1 enero 2027 · Penalización 5€, 4€, 3€, 2€...</p>
       </div>
 
       <div class="flex bg-gray-900 rounded-xl p-1 mb-5">
@@ -75,6 +75,20 @@
         <button onclick="logout()" class="text-xs text-gray-400 hover:text-red-400 px-2 py-1">Salir</button>
       </div>
     </header>
+
+    <!-- CONTADOR DIARIO (HORA CANARIA) -->
+    <div class="max-w-lg mx-auto px-4 pt-3">
+      <div class="bg-surface border border-gray-800 rounded-2xl px-4 py-3 flex items-center justify-between shadow-sm">
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Hoy · Hora canaria</p>
+          <p id="canaryDateLabel" class="text-sm font-bold text-white capitalize">Cargando fecha...</p>
+        </div>
+        <div class="text-right">
+          <p class="text-[11px] text-gray-400">Tiempo restante</p>
+          <p id="canaryCountdown" class="text-lg font-mono font-extrabold text-brand tracking-wider">--:--:--</p>
+        </div>
+      </div>
+    </div>
 
     <main class="max-w-lg mx-auto p-4 space-y-4">
 
@@ -155,7 +169,7 @@
 
         <div class="bg-surface border border-gray-800 rounded-2xl p-4">
           <h3 class="text-sm font-semibold text-gray-300 mb-2">¿No pudiste hacerlas hoy?</h3>
-          <p class="text-xs text-gray-400 mb-3">Puedes marcar manualmente un fallo para que se sume al bote del trimestre (5€, 4€, 3€, 2€...).</p>
+          <p class="text-xs text-gray-400 mb-3">Si no subes vídeo antes de las 00:00 (hora canaria), el sistema te sumará el fallo automáticamente al cambiar de día. También puedes marcarlo antes manualmente:</p>
           <button onclick="markManualFail()" class="w-full py-2.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 text-sm font-semibold">Marcar día como fallado</button>
         </div>
       </section>
@@ -174,8 +188,10 @@
         <div class="bg-surface border border-gray-800 rounded-2xl p-4 space-y-3">
           <h2 class="text-lg font-bold text-white">Reglas del reto</h2>
           <ul class="text-sm text-gray-300 space-y-2 list-disc list-inside">
+            <li>Fecha de inicio: <strong class="text-white">1 de enero de 2027</strong>.</li>
             <li>Objetivo diario: <strong class="text-white">25 flexiones</strong> con técnica válida.</li>
-            <li>Para que el día cuente, debes subir vídeo y <strong class="text-white">otro miembro del grupo</strong> debe aprobarlo.</li>
+            <li>Cada día va de <strong class="text-white">00:00 a 23:59 hora canaria</strong> (se adapta automáticamente a los cambios de hora).</li>
+            <li>Si al terminar el día no has subido vídeo (o te lo han rechazado), se te suma <strong class="text-white">automáticamente como fallo</strong> al cambiar de día.</li>
             <li>Penalizaciones por cada día fallado en el trimestre:
               <div class="flex gap-2 mt-2 flex-wrap">
                 <span class="px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 text-xs font-bold">1º fallo: 5 €</span>
@@ -185,7 +201,6 @@
               </div>
             </li>
             <li>Cada <strong class="text-white">3 meses</strong> (T1, T2, T3, T4) se reinicia el contador y el siguiente fallo vuelve a empezar en 5 €.</li>
-            <li>El bote total se acumula todo el año para gastarlo en grupo.</li>
           </ul>
         </div>
 
@@ -228,6 +243,9 @@
       onSnapshot, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+    // FECHA DE INICIO OFICIAL DEL RETO
+    const CHALLENGE_START_DATE = '2027-01-01';
+
     // TUS DATOS DE CLOUDINARY
     const CLOUDINARY_CONFIG = {
       cloudName: "qmmc2bxe",
@@ -254,13 +272,95 @@
     let entriesList = [];
     let unsubUsers = null;
     let unsubEntries = null;
+    let lastRenderedDateStr = null;
 
-    const todayStr = () => new Date().toISOString().split('T')[0];
-    const getQuarterKey = (dateStr) => {
-      const d = new Date(dateStr + 'T12:00:00');
-      const q = Math.floor(d.getMonth() / 3) + 1;
-      return `${d.getFullYear()}-T${q}`;
+    // UTILIDADES EN HORA CANARIA (Atlantic/Canary) - se adapta a cambios de hora
+    const CANARY_TZ = 'Atlantic/Canary';
+
+    const getCanaryParts = (dateObj = new Date()) => {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: CANARY_TZ,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).formatToParts(dateObj);
+      const map = {};
+      parts.forEach(p => map[p.type] = p.value);
+      return {
+        year: Number(map.year),
+        month: Number(map.month),
+        day: Number(map.day),
+        hour: Number(map.hour === '24' ? '0' : map.hour),
+        minute: Number(map.minute),
+        second: Number(map.second),
+        dateStr: `${map.year}-${map.month}-${map.day}`
+      };
     };
+
+    const todayStr = () => getCanaryParts().dateStr;
+
+    const getQuarterKey = (dateStr) => {
+      const d = new Date(dateStr + 'T12:00:00Z');
+      const q = Math.floor(d.getUTCMonth() / 3) + 1;
+      return `${d.getUTCFullYear()}-T${q}`;
+    };
+
+    // Genera todos los días cerrados desde CHALLENGE_START_DATE hasta ayer (exclusivo hoy)
+    const getClosedChallengeDates = (currentDateStr) => {
+      const dates = [];
+      const cur = new Date(CHALLENGE_START_DATE + 'T12:00:00Z');
+      const today = new Date(currentDateStr + 'T12:00:00Z');
+      while (cur < today) {
+        dates.push(cur.toISOString().split('T')[0]);
+        cur.setUTCDate(cur.getUTCDate() + 1);
+      }
+      return dates;
+    };
+
+    const updateCanaryClock = () => {
+      const now = new Date();
+      const parts = getCanaryParts(now);
+
+      const dateLabel = new Intl.DateTimeFormat('es-ES', {
+        timeZone: CANARY_TZ,
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long'
+      }).format(now);
+
+      document.getElementById('canaryDateLabel').textContent = dateLabel;
+
+      const secondsPassed = parts.hour * 3600 + parts.minute * 60 + parts.second;
+      const secondsLeft = Math.max(0, 86400 - secondsPassed - 1);
+
+      const hh = String(Math.floor(secondsLeft / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0');
+      const ss = String(secondsLeft % 60).padStart(2, '0');
+
+      const countdownEl = document.getElementById('canaryCountdown');
+      countdownEl.textContent = `${hh}:${mm}:${ss}`;
+
+      if (secondsLeft < 7200) {
+        countdownEl.classList.remove('text-brand');
+        countdownEl.classList.add('text-red-400');
+      } else {
+        countdownEl.classList.add('text-brand');
+        countdownEl.classList.remove('text-red-400');
+      }
+
+      document.getElementById('quarterBadge').textContent = `Trimestre actual: ${getQuarterKey(parts.dateStr)}`;
+
+      // Si cambia el día a las 00:00 en Canarias, recalcula fallos automáticamente
+      if (lastRenderedDateStr && lastRenderedDateStr !== parts.dateStr) {
+        document.getElementById('uploadDate').value = parts.dateStr;
+        renderAll();
+      }
+    };
+
     const penaltyForFailNumber = (n) => {
       if (n <= 1) return 5;
       if (n === 2) return 4;
@@ -274,7 +374,8 @@
     };
 
     document.getElementById('uploadDate').value = todayStr();
-    document.getElementById('quarterBadge').textContent = `Trimestre actual: ${getQuarterKey(todayStr())}`;
+    updateCanaryClock();
+    setInterval(updateCanaryClock, 1000);
 
     window.setAuthMode = (mode) => {
       authMode = mode;
@@ -471,24 +572,66 @@
     };
 
     function renderAll() {
-      const currentQ = getQuarterKey(todayStr());
-      const stats = {};
+      const currentDate = todayStr();
+      lastRenderedDateStr = currentDate;
+      const currentQ = getQuarterKey(currentDate);
+      const closedDates = getClosedChallengeDates(currentDate);
 
+      const stats = {};
       Object.entries(usersMap).forEach(([uid, u]) => {
-        stats[uid] = { uid, name: u.name, done: 0, reps: 0, failsByQ: {}, totalDebt: 0, quarterDebt: 0 };
+        stats[uid] = {
+          uid,
+          name: u.name,
+          done: 0,
+          reps: 0,
+          coveredDates: new Set(), // fechas con vídeo aprobado o pendiente
+          failDates: new Set(),    // fechas con fallo manual, rechazado o automático
+          failsByQ: {},
+          totalDebt: 0,
+          quarterDebt: 0
+        };
       });
 
       entriesList.forEach(e => {
         if (!stats[e.uid]) {
-          stats[e.uid] = { uid: e.uid, name: e.userName || 'Miembro', done: 0, reps: 0, failsByQ: {}, totalDebt: 0, quarterDebt: 0 };
+          stats[e.uid] = {
+            uid: e.uid,
+            name: e.userName || 'Miembro',
+            done: 0,
+            reps: 0,
+            coveredDates: new Set(),
+            failDates: new Set(),
+            failsByQ: {},
+            totalDebt: 0,
+            quarterDebt: 0
+          };
         }
         if (e.status === 'approved') {
           stats[e.uid].done += 1;
           stats[e.uid].reps += (e.reps || 25);
+          if (e.date) stats[e.uid].coveredDates.add(e.date);
+        } else if (e.status === 'pending') {
+          // Mientras esté pendiente de revisión no se cuenta como fallo automático
+          if (e.date) stats[e.uid].coveredDates.add(e.date);
         } else if (e.status === 'failed' || e.status === 'rejected') {
-          const q = e.quarter || getQuarterKey(e.date);
-          stats[e.uid].failsByQ[q] = (stats[e.uid].failsByQ[q] || 0) + 1;
+          if (e.date) stats[e.uid].failDates.add(e.date);
         }
+      });
+
+      // Comprobación automática de días ya cerrados (desde 2027-01-01 hasta ayer en hora canaria)
+      Object.values(stats).forEach(s => {
+        closedDates.forEach(dateStr => {
+          if (!s.coveredDates.has(dateStr)) {
+            s.failDates.add(dateStr);
+          }
+        });
+        // Si un día tenía fallo/rechazo pero luego subió uno aprobado/pendiente válido, no se penaliza
+        s.failDates.forEach(dateStr => {
+          if (!s.coveredDates.has(dateStr)) {
+            const q = getQuarterKey(dateStr);
+            s.failsByQ[q] = (s.failsByQ[q] || 0) + 1;
+          }
+        });
       });
 
       let groupPot = 0;
