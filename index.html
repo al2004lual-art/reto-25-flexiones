@@ -140,6 +140,9 @@
           <div class="text-4xl">✅</div>
           <h2 id="alreadyUploadedTitle" class="text-lg font-bold text-white">Ya has subido el vídeo de hoy</h2>
           <p id="alreadyUploadedDesc" class="text-xs text-gray-400"></p>
+          <a id="alreadyUploadedWaBtn" href="#" target="_blank" rel="noopener" class="hidden block w-full py-2.5 rounded-xl bg-green-600 hover:bg-green-500 text-white text-sm font-bold transition">
+            Avisar por WhatsApp 📲
+          </a>
           <button id="alreadyUploadedBtn" onclick="switchTab('verify')" class="w-full py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-sm font-semibold transition">
             Ir a Verificar
           </button>
@@ -181,6 +184,9 @@
 
           <p id="uploadError" class="text-xs text-red-400 hidden"></p>
           <p id="uploadSuccess" class="text-xs text-brand hidden"></p>
+          <a id="waNotifyBtn" href="#" target="_blank" rel="noopener" class="hidden block w-full py-3 rounded-xl bg-green-600 hover:bg-green-500 text-white text-center font-bold text-sm transition">
+            Avisar por WhatsApp 📲
+          </a>
 
           <button id="btnUpload" onclick="submitVideoEntry()" class="w-full py-3.5 rounded-xl bg-brand hover:bg-green-400 text-gray-950 font-bold transition">Subir vídeo</button>
         </div>
@@ -399,6 +405,12 @@
     let unsubEntries = null;
     let unsubMessages = null;
     let lastRenderedDateStr = null;
+
+    const getWhatsAppVerifyUrl = (date) => {
+      const appUrl = `${window.location.origin}${window.location.pathname}?tab=verify`;
+      const waText = `💪 Ya he subido mi vídeo de hoy (${date}). ¡Venid a verificarlo!\n${appUrl}`;
+      return `https://wa.me/?text=${encodeURIComponent(waText)}`;
+    };
 
     const sendNtfy = async (title, message, tags = 'muscle') => {
       if (!NTFY_TOPIC) return;
@@ -766,8 +778,10 @@
       const note = document.getElementById('uploadNote').value.trim();
       const errEl = document.getElementById('uploadError');
       const okEl = document.getElementById('uploadSuccess');
+      const waBtn = document.getElementById('waNotifyBtn');
       errEl.classList.add('hidden');
       okEl.classList.add('hidden');
+      waBtn.classList.add('hidden');
 
       if (!file) {
         errEl.textContent = 'Selecciona un vídeo de tu galería primero.';
@@ -816,6 +830,8 @@
         document.getElementById('localPreviewBox').classList.add('hidden');
         okEl.textContent = `¡Vídeo subido para hoy (${date})!`;
         okEl.classList.remove('hidden');
+        waBtn.href = getWhatsAppVerifyUrl(date);
+        waBtn.classList.remove('hidden');
       } catch (err) {
         errEl.textContent = err.message;
         errEl.classList.remove('hidden');
@@ -971,6 +987,7 @@
         const myTodayPending = entriesList.find(e => e.uid === currentUser.uid && e.date === currentDate && e.status === 'pending');
 
         const alreadyCard = document.getElementById('alreadyUploadedCard');
+        const alreadyWaBtn = document.getElementById('alreadyUploadedWaBtn');
         const formCard = document.getElementById('uploadFormCard');
         const failCard = document.getElementById('manualFailCard');
 
@@ -981,16 +998,20 @@
           if (myTodayApproved) {
             document.getElementById('alreadyUploadedTitle').textContent = '¡Vídeo de hoy aprobado!';
             document.getElementById('alreadyUploadedDesc').textContent = `Ya has cumplido las 25 flexiones de hoy (${currentDate}). Si necesitas borrarlo, puedes hacerlo en la pestaña Verificar.`;
+            alreadyWaBtn.classList.add('hidden');
             document.getElementById('alreadyUploadedBtn').textContent = 'Ir a Verificar';
             document.getElementById('alreadyUploadedBtn').onclick = () => switchTab('verify');
           } else {
             document.getElementById('alreadyUploadedTitle').textContent = 'Ya has subido el vídeo de hoy';
             document.getElementById('alreadyUploadedDesc').textContent = 'Está esperando revisión. Si te equivocaste de vídeo, elimínalo en la pestaña Verificar para poder subir otro.';
+            alreadyWaBtn.href = getWhatsAppVerifyUrl(currentDate);
+            alreadyWaBtn.classList.remove('hidden');
             document.getElementById('alreadyUploadedBtn').textContent = 'Ir a Verificar';
             document.getElementById('alreadyUploadedBtn').onclick = () => switchTab('verify');
           }
         } else {
           alreadyCard.classList.add('hidden');
+          alreadyWaBtn.classList.add('hidden');
           formCard.classList.remove('hidden');
           failCard.classList.remove('hidden');
         }
@@ -1198,6 +1219,7 @@
             actionHtml = `
               <div class="space-y-2">
                 <p class="text-xs text-gray-400 text-center">Esperando a que otro miembro apruebe tu vídeo</p>
+                <a href="${getWhatsAppVerifyUrl(e.date)}" target="_blank" rel="noopener" class="block w-full py-2 rounded-xl bg-green-600 hover:bg-green-500 text-white font-bold text-xs text-center transition">Avisar por WhatsApp 📲</a>
                 <button onclick="deleteEntry('${e.id}')" class="w-full py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 font-semibold text-xs">Eliminar vídeo 🗑️</button>
               </div>`;
           } else {
@@ -1248,6 +1270,11 @@
       if (user) {
         document.getElementById('authScreen').classList.add('hidden');
         document.getElementById('appScreen').classList.remove('hidden');
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('tab') === 'verify') {
+          switchTab('verify');
+        }
 
         unsubUsers = onSnapshot(collection(db, 'users'), (snap) => {
           usersMap = {};
